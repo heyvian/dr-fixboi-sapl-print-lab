@@ -6,9 +6,14 @@
   <meta name="theme-color" content="#291437">
   <meta name="description" content="Practice using SAPL’s Ender printers. Learn filament loading, how to slice for fewer supports, plate care, and single-nozzle colour changes.">
   <title>Dr. FixBoi®’s SAPL Print Lab</title>
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="icon.png">
   <link rel="stylesheet" href="styles.css">
   <script src="models.js" defer></script>
   <script src="lessons.js" defer></script>
+  <script src="vendor/three.min.js" defer></script>
+  <script src="printer-geometry.js" defer></script>
+  <script src="printer-studio.js" defer></script>
   <script src="printer-models.js" defer></script>
   <script src="workshop.js" defer></script>
   <script src="printer-controls.js" defer></script>
@@ -18,9 +23,9 @@
   <a class="skip" href="#main">Skip to the guide</a>
   <header class="site-header">
     <div class="shell header-inner">
-      <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">✦</span><span>Dr. FixBoi<sup>®</sup>’s <strong>Print Lab</strong></span></a>
+      <a class="brand" href="#home"><img class="brand-mark" src="icon.png" width="34" height="34" alt=""><span>Dr. FixBoi<sup>®</sup>’s <strong>Print Lab</strong></span></a>
       <nav aria-label="Main navigation">
-        <a href="#printers">Printers</a><a href="#filament">Filament</a><a href="#slicers">Slice</a><a href="#lab">Settings Lab</a><a href="#supports-guide">Supports</a><a href="#care">Plate Care</a><a href="#advanced">Advanced</a><a class="nav-quiz" href="#quiz">Quiz</a>
+        <a href="#file-formats">Model files</a><a href="#slicers">Slice</a><a href="#lab">Settings</a><a href="#supports-guide">Supports</a><a href="#strength">Strength</a><a href="#advanced">Colour</a><a href="#printers">At the printer</a><a href="#filament">Printer in 3D</a><a href="#care">Plate care</a><button type="button" class="nav-quiz" id="quiz-open" aria-haspopup="dialog">Quiz</button>
       </nav>
     </div>
   </header>
@@ -29,8 +34,8 @@
       <div class="hero-copy">
         <p class="eyebrow"><span aria-hidden="true">✳</span> SAPL STUDENT GUIDE</p>
         <h1 id="title">From file to<br><em>first layer.</em></h1>
-        <p>Learn to slice a model, use the Ender printers at SAPL, and get your first print to stick.</p>
-        <div class="hero-actions"><a class="button lime" href="#slicers">Start slicing</a><a class="button light" href="#printers">Find your printer</a></div>
+        <p>Export your model, slice at your desk, then take the file to the Maker Space. Load filament and watch the first layer.</p>
+        <div class="hero-actions"><a class="button lime" href="#file-formats">Start with a model file</a><a class="button light" href="#printers">Find your printer</a></div>
       </div>
       <figure class="hero-figure window">
         <div class="window-bar"><span><span class="cube-icon" aria-hidden="true">◇</span> PRINT PREVIEW</span><span class="window-controls" aria-hidden="true"><i></i><i></i><i></i></span></div>
@@ -44,61 +49,22 @@
       </figure>
     </section>
 
-    <section id="printers" class="section" aria-labelledby="printers-title">
-      <div class="section-heading">
-        <div><p class="eyebrow">AT THE MACHINE</p><h2 id="printers-title">Pick your Ender</h2></div>
-        <p>Start with the fastest option, the KE. If it’s busy, pick the S1 or 5 Pro and slice for that machine.</p>
-      </div>
-      <aside class="staff-note printer-rule"><span class="media-alert-icon" aria-hidden="true">!</span><div><strong>Keep the lab setup as it is.</strong> Use the normal print, preheat, and filament controls. Get staff approval or work under staff supervision before adjusting hardware or changing machine settings, including Z offset, bed-leveling knobs, and temperature overrides.</div></aside>
-      <div class="printer-grid" id="printer-options" aria-label="Choose a printer">
-        <button class="printer-card" type="button" data-printer="ke" aria-pressed="true" aria-controls="printer-guide">
-          <span class="printer-art art-ke"><canvas data-printer-art="ke" aria-hidden="true"></canvas><span class="chip">USB DRIVE</span><span class="preferred">FIRST CHOICE</span></span>
-          <span class="printer-card-label"><strong>Ender-3 V3 KE</strong><span>Touchscreen</span><span class="card-indicator" aria-hidden="true">+</span></span>
-        </button>
-        <button class="printer-card" type="button" data-printer="s1" aria-pressed="false" aria-controls="printer-guide">
-          <span class="printer-art art-s1"><canvas data-printer-art="s1" aria-hidden="true"></canvas><span class="chip">FULL-SIZE SD</span></span>
-          <span class="printer-card-label"><strong>Ender-3 S1</strong><span>Color screen + knob</span><span class="card-indicator" aria-hidden="true">+</span></span>
-        </button>
-        <button class="printer-card" type="button" data-printer="e5" aria-pressed="false" aria-controls="printer-guide">
-          <span class="printer-art art-e5"><canvas data-printer-art="e5" aria-hidden="true"></canvas><span class="chip">MICROSD / TF</span></span>
-          <span class="printer-card-label"><strong>Ender-5 Pro</strong><span>Blue LCD + knob</span><span class="card-indicator" aria-hidden="true">+</span></span>
-        </button>
-      </div>
-      <article id="printer-guide" class="window printer-guide" aria-labelledby="printer-guide-title"></article>
-      <div class="machine-checks">
-        <details><summary>Before you start</summary><p>Check that the area around the moving bed is clear, the plate is seated, and there’s enough of the right filament. Use the <a href="#filament">filament guide</a> if you need to switch spools.</p></details>
-        <details><summary>When the print is done</summary><p>Wait until the printer has stopped and the plate has cooled. Lift the cool, flexible build sheet by the edges and gently bend it away from the machine to pop the print off. If it won’t release with a gentle flex, ask staff. Clear the purge line, reseat the plate, and take your drive or card.</p></details>
-      </div>
-    </section>
-
-    <section id="filament" class="section" aria-labelledby="filament-title">
-      <div class="section-heading">
-        <div><p class="eyebrow">AT THE MACHINE</p><h2 id="filament-title">Load and unload filament</h2></div>
-        <p>Rotate the stock printer model and follow the highlighted filament path. Choose Load or Unload for the steps you need.</p>
-      </div>
-      <div class="window filament-window">
-        <div class="window-bar"><span>◇ &nbsp; FILAMENT PATH</span><span>STOCK PRINTER MODELS</span></div>
-        <div class="filament-layout">
-          <figure class="printer-view">
-            <canvas id="printer-model" role="img" aria-describedby="filament-caption"></canvas>
-            <div class="printer-view-actions">
-              <button type="button" id="printer-orbit" class="orbit" aria-label="Rotate the printer model" title="Rotate the printer model">↻</button>
-              <button type="button" id="printer-reset" class="orbit" aria-label="Reset the printer model view" title="Reset the printer model view">⌂</button>
-            </div>
-            <figcaption id="filament-caption"><span id="model-highlight"></span><span>Drag to orbit</span></figcaption>
-          </figure>
-          <div class="filament-copy">
-            <label for="filament-printer"><strong>Printer</strong></label>
-            <select id="filament-printer"><option value="ke">Ender-3 V3 KE</option><option value="s1">Ender-3 S1</option><option value="e5">Ender-5 Pro</option></select>
-            <p id="sensor-note" class="note"></p>
-            <div id="filament-modes" class="tab-row" role="group" aria-label="Filament task"><button type="button" data-filament-mode="load" aria-pressed="true">Load</button><button type="button" data-filament-mode="unload" aria-pressed="false">Unload</button></div>
-            <div id="filament-steps" class="filament-steps" role="group" aria-label="Filament steps"></div>
-            <div class="filament-detail" aria-live="polite"><h3 id="filament-step-title"></h3><p id="filament-step-body"></p></div>
-            <p class="filament-refs"><a id="filament-reference" class="text-link" href="#printers">Creality loading guide</a> <span aria-hidden="true">·</span> <a id="printer-photo" class="text-link" href="#printers">Creality reference photos</a></p>
+    <section id="file-formats" class="section" aria-labelledby="formats-title">
+      <div class="section-heading"><div><p class="eyebrow">AT YOUR DESK</p><h2 id="formats-title">Choose a model file</h2></div><p>Export the part from CAD or a modeling app before opening the slicer.</p></div>
+      <div class="window file-formats">
+        <div class="window-bar"><span>◇ &nbsp; EXPORT FROM YOUR MODELING APP</span></div>
+        <div class="card-body">
+          <h3>STL, OBJ, or STEP?</h3>
+          <p>Export the model from your design app or download it at your desk. Check which printer you’ll use before slicing. The slicer makes the G-code to carry downstairs.</p>
+          <div class="format-grid">
+            <div class="format-card"><h4>STL</h4><p><strong>Good default for a single printable shape.</strong> It approximates the surface with triangles and has broad slicer support. It carries no units or colours. Export in millimeters, then check a known dimension after import. If a round surface looks faceted, use a finer mesh export.</p></div>
+            <div class="format-card"><h4>OBJ</h4><p><strong>Useful for Blender models and scans.</strong> It can keep mesh groups and reference materials or texture images. Keep the associated MTL and image files if you want the appearance in other software. Textures don’t turn into colour changes on these single-nozzle printers.</p></div>
+            <div class="format-card"><h4>STEP</h4><p><strong>Useful for CAD parts with curved surfaces or fitted pieces.</strong> It keeps precise geometry and units. The slicer turns it into a mesh on import. OrcaSlicer and Creality Print can open STEP. In standard Cura, export an STL from CAD unless your installation includes CAD import.</p></div>
           </div>
+          <p class="format-check"><strong>Before you slice.</strong> Check the size in millimeters, confirm the shape is a closed solid, and inspect the layer preview. Keep the original CAD or Blender file for later edits.</p>
+          <p class="format-sources"><a class="text-link" href="https://support.ultimaker.com/articles/Knowledge/1667411286871">Cura formats</a> <span aria-hidden="true">·</span> <a class="text-link" href="https://github.com/OrcaSlicer/OrcaSlicer/wiki/import_export">OrcaSlicer import</a> <span aria-hidden="true">·</span> <a class="text-link" href="https://www.creality.com/help/help-creality-print-quick-start-guide">Creality Print import</a></p>
         </div>
       </div>
-
     </section>
 
     <section id="slicers" class="section" aria-labelledby="slicers-title">
@@ -120,6 +86,7 @@
           <a class="text-link" href="#lab">Try the settings in the lab</a>
         </div>
       </div>
+
     </section>
 
     <section id="lab" class="section" aria-labelledby="lab-title">
@@ -127,19 +94,34 @@
         <div><p class="eyebrow">LEARN BY DOING</p><h2 id="lab-title">Settings Lab</h2></div>
         <p>Try settings on the practice arch. At SAPL, use the approved slicer preset and check with staff before changing its saved values.</p>
       </div>
-      <div class="window lab-window">
-        <div class="window-bar"><span>◇ &nbsp; SLICE PREVIEW</span><span>DEMO ONLY</span></div>
+      <div class="window lab-window" id="lab-demo" data-stage="prepare" data-slicer="cura">
+        <div class="window-bar"><span>◇ &nbsp; SLICER PRACTICE</span><span>DEMO ONLY</span></div>
+        <div class="demo-appbar">
+          <div class="pick-line"><label for="settings-slicer">Slicer</label><select id="settings-slicer"><option value="cura">UltiMaker Cura</option><option value="orca">OrcaSlicer</option><option value="creality">Creality Print</option></select></div>
+          <div class="demo-tabs" role="group" aria-label="Settings Lab stage"><button type="button" data-lab-stage="prepare" aria-pressed="true">Prepare</button><button type="button" data-lab-stage="preview" aria-pressed="false">Preview</button></div>
+          <button class="demo-slice" type="button" id="lab-slice">Slice</button>
+        </div>
         <div class="lab-layout">
           <div class="lab-display">
-            <div class="preview-toggle" role="group" aria-label="Preview mode">
-              <button type="button" data-view="model" aria-pressed="true">3D model</button>
-              <button type="button" data-view="layer" aria-pressed="false">Layer view</button>
+            <div class="layer-stage">
+              <canvas id="lab-model" role="img" aria-describedby="lab-summary" aria-label="Interactive slicer preview of the practice arch."></canvas>
+              <div class="lab-view-actions"><button type="button" id="lab-orbit" class="orbit" aria-label="Rotate the 3D model" title="Rotate the 3D model">↻</button></div>
+              <div class="layer-rail preview-only">
+                <label for="layer-scrub">Layers</label>
+                <output id="layer-readout" for="layer-scrub"></output>
+                <input type="range" id="layer-scrub" min="1" max="120" value="120" aria-orientation="vertical" aria-describedby="lab-slider-help">
+                <span aria-hidden="true">Plate</span>
+              </div>
             </div>
-            <canvas id="lab-model" role="img" aria-describedby="lab-summary" aria-label="Interactive preview of how the practice arch is sliced."></canvas>
-            <div class="lab-view-actions"><button type="button" id="lab-orbit" class="orbit" aria-label="Rotate the 3D model" title="Rotate the 3D model">↻</button></div>
-            <div class="legend" aria-label="Path colors"><span><i></i> Walls</span><span><i></i> Infill</span><span><i></i> Supports</span><span><i></i> Brim</span></div>
-            <label class="scrub-label" for="layer-scrub">Scrub layers <output id="layer-readout"></output></label>
-            <input type="range" id="layer-scrub" min="1" max="120" value="120">
+            <p class="prepare-only lab-summary">Place the part and choose settings here. Slice to see the printer’s layers.</p>
+            <div class="preview-only">
+              <p class="layer-hint" id="lab-slider-help"><strong>Use the slider on the right.</strong> Move down to see the first layers. Move up to build the print back up. Check the footprint and look for overhangs.</p>
+              <div class="preview-toggle" role="group" aria-label="Preview view">
+                <button type="button" data-view="model" aria-pressed="true">3D model</button>
+                <button type="button" data-view="layer" aria-pressed="false">Layer view</button>
+              </div>
+              <div class="legend" aria-label="Path colors"><span><i></i> Walls</span><span><i></i> Infill</span><span><i></i> Supports</span><span><i></i> Brim</span></div>
+            </div>
             <p id="lab-summary" class="lab-summary"></p>
           </div>
           <div class="lab-controls">
@@ -159,10 +141,11 @@
               <p>Walls are the outlines. Extra outlines can make the shell tougher.</p>
             </div>
             <div class="control compact">
-              <label for="orient">Orientation</label><select id="orient"><option value="upright">Upright</option><option value="flat">On its back</option></select>
-              <p>Laying the arch on its back gives it a wider footprint and turns the overhead opening into a straight-through hole.</p>
+              <label for="orient">Orientation</label><select id="orient"><option value="upright">Upright</option><option value="flat">On its back</option><option value="inverted">Upside down</option><option value="split">Split in two</option></select>
+              <p>Compare a different face, an upside-down arch, or two halves laid flat.</p>
             </div>
             <label class="check-row"><input type="checkbox" id="supports"><span><strong>Supports</strong><small>Temporary scaffolding under overhangs.</small></span></label>
+            <p class="support-result" id="lab-support-result" role="status"></p>
             <label class="check-row"><input type="checkbox" id="brim"><span><strong>Brim</strong><small>Extra lines around the base help it stick.</small></span></label>
           </div>
         </div>
@@ -170,7 +153,6 @@
       <div class="window settings-reference">
         <div class="window-bar"><span>✦ &nbsp; SLICER SETTINGS</span></div>
         <div class="card-body">
-          <div class="pick-line"><label for="settings-slicer">Find a setting in</label><select id="settings-slicer"><option value="cura">UltiMaker Cura</option><option value="orca">OrcaSlicer</option><option value="creality">Creality Print</option></select></div>
           <dl id="settings-list" class="settings-list"></dl>
         </div>
       </div>
@@ -191,12 +173,15 @@
         <div class="support-layout">
           <div class="support-controls card-body">
             <div id="support-options" class="tab-row" role="group" aria-label="Support strategies">
-              <button type="button" data-strategy="upright" aria-pressed="false">Upright arch</button>
-              <button type="button" data-strategy="flat" aria-pressed="true">Rotate it flat</button>
-              <button type="button" data-strategy="scaffold" aria-pressed="false">Add supports</button>
+              <button type="button" data-strategy="upright" aria-pressed="false">Upright</button>
+              <button type="button" data-strategy="flat" aria-pressed="true">On its back</button>
+              <button type="button" data-strategy="inverted" aria-pressed="false">Upside down</button>
+              <button type="button" data-strategy="split" aria-pressed="false">Split in two</button>
             </div>
+            <label class="check-row support-demo-toggle"><input id="support-demo-enabled" type="checkbox" checked><span><strong>Generate supports</strong></span></label>
+            <p id="strategy-result" class="support-result" role="status"></p>
             <div id="support-strategy" aria-live="polite"><h3 id="support-step-title"></h3><p id="support-step-body"></p></div>
-            <a class="text-link" href="#lab">Adjust the arch in the Settings Lab</a>
+            <a class="text-link" id="strategy-to-lab" href="#lab">Try this layout in the Settings Lab</a>
           </div>
           <figure class="support-figure">
             <canvas id="support-model" role="img" aria-describedby="support-caption"></canvas>
@@ -223,6 +208,155 @@
           <a class="text-link" href="https://help.prusa3d.com/article/support-material_1698">Support material reference</a>
         </div></article>
       </div>
+    </section>
+
+    <section id="strength" class="section" aria-labelledby="strength-title">
+      <div class="section-heading"><div><p class="eyebrow">AT YOUR DESK</p><h2 id="strength-title">Print for strength</h2></div><p>Think about which way the part will be pulled or bent. Choose an orientation that supports that load.</p></div>
+      <div class="window strength-window">
+        <div class="window-bar"><span>◇ &nbsp; LAYER DIRECTION</span></div>
+        <div class="strength-layout">
+          <div class="card-body">
+            <div id="strength-options" class="tab-row" role="group" aria-label="Direction of force">
+              <button type="button" data-force="along" aria-pressed="true">Pull along layers</button>
+              <button type="button" data-force="across" aria-pressed="false">Pull across layers</button>
+            </div>
+            <p id="strength-result" role="status"></p>
+            <p>For a hook or bracket, aim to keep continuous layer lines running through the part where it takes the load. Check the footprint, supports, and fit, then test a small example.</p>
+            <a class="text-link" href="https://help.prusa3d.com/article/layers-and-perimeters_1748">Prusa’s guide to layers and walls</a>
+          </div>
+          <canvas id="strength-model" role="img" aria-describedby="strength-result" aria-label="A stack of printed layers with arrows showing the direction of pull."></canvas>
+        </div>
+      </div>
+      <div class="window infill-reference">
+        <div class="window-bar"><span>◇ &nbsp; INFILL PATTERNS</span></div>
+        <div class="card-body">
+          <p>Infill supports the top surface and adds material inside the shell. For a part that bends, extra walls often matter more than filling the middle. More infill can add weight and time. Keep a small test for any part expected to carry a load.</p>
+          <dl class="settings-list">
+            <div><dt>Lines / Rectilinear</dt><dd>Quick to print. Lines usually alternate directions between layers, which avoids same-layer crossings. The support you get can vary with the direction of the load.</dd></div>
+            <div><dt>Grid</dt><dd>Simple and stiff in the plane of the grid. The lines cross in each layer. Plastic can build up at those crossings and catch the nozzle.</dd></div>
+            <div><dt>Gyroid</dt><dd>Curved paths connect through the height of the part and spread support in several directions. Its curves can print differently from straight lines, so compare the estimated time in Preview.</dd></div>
+            <div><dt>Cubic</dt><dd>A 3D pattern that supports loads in several directions. Regular cubic can use more material than lighter patterns made just to hold up the top surface. Compare both weight and toolpaths.</dd></div>
+          </dl>
+          <p><a class="text-link" href="https://help.prusa3d.com/article/infill-patterns_177130">Prusa’s illustrated infill patterns</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="advanced" class="section" aria-labelledby="advanced-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">ADVANCED</p><h2 id="advanced-title">Print in two colours</h2></div>
+        <p>One nozzle can make a stripe or raised lettering by switching filament between layers. Try the swap on a short test print first.</p>
+      </div>
+      <div class="window colour-window" id="colour-demo" data-stage="preview" data-slicer="cura">
+        <div class="window-bar"><span>◇ &nbsp; COLOUR CHANGE PRACTICE</span><span>DEMO ONLY</span></div>
+        <div class="demo-appbar">
+          <div class="pick-line"><label for="colour-slicer">Slicer</label><select id="colour-slicer"><option value="cura">UltiMaker Cura</option><option value="orca">OrcaSlicer</option><option value="creality">Creality Print</option></select></div>
+          <div class="demo-tabs" role="group" aria-label="Colour demo stage"><button type="button" data-colour-stage="prepare" aria-pressed="false">Prepare</button><button type="button" data-colour-stage="preview" aria-pressed="true">Preview</button></div>
+          <button class="demo-slice" type="button" id="colour-slice">Slice</button>
+        </div>
+        <div class="colour-layout">
+          <div class="colour-view">
+            <div class="stage-menu preview-only">
+              <button type="button" id="pause-extensions" class="pause-trigger">Extensions</button>
+            </div>
+            <div class="layer-stage">
+              <canvas id="colour-model" role="img" aria-describedby="colour-summary" aria-label="Practice arch with a possible colour change between layers."></canvas>
+              <div class="layer-rail preview-only">
+                <label for="colour-layer">Layers</label><output id="colour-readout" for="colour-layer"></output>
+                <input type="range" id="colour-layer" min="2" max="120" value="72" aria-orientation="vertical" aria-describedby="colour-slider-help">
+                <button type="button" id="pause-layer-menu" class="pause-trigger" aria-label="Open the selected layer menu" title="Layer menu">+</button>
+              </div>
+            </div>
+            <p class="prepare-only">Place the part, then slice to see the layers.</p>
+            <div class="preview-only">
+              <p class="layer-hint" id="colour-slider-help"><strong>Find the first layer of new colour.</strong> Drag the slider on the right to that layer. The number by the handle is the layer to mark.</p>
+              <p id="colour-guide" class="colour-path"></p>
+              <div id="pause-panel" class="pause-panel" hidden></div>
+            </div>
+            <p id="colour-summary" role="status"></p>
+          </div>
+          <div class="card-body colour-copy">
+            <ol class="clean-steps">
+              <li><strong>Pick a layer.</strong> In Preview, find the first layer of new colour. For raised lettering, it’s the first layer that prints only the letters. Keep variable layer heights in mind and use the preview as your reference.</li>
+              <li><strong>Schedule a tested pause.</strong> Use a pause method tested on the exact machine and firmware. Ask staff before changing the machine profile. Slice again if the slicer needs it, then export the new G-code. Have both spools ready in the same approved material, such as PLA with PLA.</li>
+              <li><strong>Swap, purge, and resume.</strong> Wait for the head to stop and park. Unload the old filament and feed the new one at its approved load temperature. Purge until the new colour runs clean, clear the loose strand with the approved tool, and resume from the printer controls. Watch the first new layer.</li>
+            </ol>
+            <p><strong>Why use it?</strong> Make a stripe or raised letters in one print without an extra nozzle. Plan for a manual swap, some purge waste, and a seam if the restart leaves a mark.</p>
+            <p class="note">For side-by-side colours, or when a tested pause is unavailable, print the colours as separate pieces and assemble them.</p>
+          </div>
+        </div>
+      </div>
+      <aside class="staff-note pause-warning"><span class="media-alert-icon" aria-hidden="true">!</span><div><strong>A paused job waits for you.</strong> After the colour-change pause, the job needs you to swap filament and press Resume. Some firmware cools down or cancels after a long wait. Set an alarm for the estimated layer time and check back regularly. Don’t leave the whole queue waiting for your dramatic return.</div></aside>
+      <div class="advanced-notes">
+        <details><summary>Where to put a pause</summary>
+          <dl class="pause-list">
+            <dt>UltiMaker Cura</dt><dd>Use Extensions › Post Processing › Modify G-Code › Add a script › Pause at Height. Staff select the tested pause method. Remove the script before exporting an unrelated job.</dd>
+            <dt>OrcaSlicer</dt><dd>Slice the plate, move the Preview layer slider to the change, and right-click the layer slider to look for Add Pause. Use the lab-approved printer preset.</dd>
+            <dt>Creality Print</dt><dd>In Preview, check the layer slider’s context menu for Add Pause or the lab-tested colour-change option. Versions and printer profiles differ. Verify that the pause and resume work on the printer with a short test job.</dd>
+          </dl>
+          <p>A Filament Change command can be ignored on some firmware even when the slicer offers it. The same pause method may behave differently on the KE, S1, and 5 Pro.</p>
+          <a class="text-link" href="https://github.com/Ultimaker/Cura/blob/main/plugins/PostProcessingPlugin/scripts/PauseAtHeight.py">Cura pause reference</a>
+        </details>
+        <details><summary>Test fits before a long print</summary><p>Print a small sample of a joint or hole. A perfectly matching size in CAD can bind in real plastic. Leave designed clearance, check it with the actual mating part, and adjust the model before committing to the full job.</p></details>
+        <details><summary>Plan for strength and finish</summary><p>Orient thin or loaded parts so the main force runs along layers where practical. Keep an important face away from supports, and use a small test to check fit and surface quality. Save the slicer project so you can repeat the result on the same machine later.</p></details>
+      </div>
+    </section>
+
+    <section id="printers" class="section" aria-labelledby="printers-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">IN THE MAKER SPACE</p><h2 id="printers-title">Start the print</h2></div>
+        <p>Bring the drive or card with your G-code. The KE is the fastest option. If you switch printers, slice again with the profile for that machine.</p>
+      </div>
+      <aside class="staff-note printer-rule"><span class="media-alert-icon" aria-hidden="true">!</span><div><strong>Keep the lab setup as it is.</strong> Use the normal print, preheat, and filament controls. Get staff approval or work under staff supervision before adjusting hardware or changing machine settings, including Z offset, bed-leveling knobs, and temperature overrides.</div></aside>
+      <div class="printer-grid" id="printer-options" aria-label="Choose a printer">
+        <button class="printer-card" type="button" data-printer="ke" aria-pressed="true" aria-controls="printer-guide">
+          <span class="printer-art art-ke"><canvas data-printer-art="ke" aria-hidden="true"></canvas><span class="chip">USB DRIVE</span><span class="preferred">FIRST CHOICE</span></span>
+          <span class="printer-card-label"><strong>Ender-3 V3 KE</strong><span>Touchscreen</span><span class="card-indicator" aria-hidden="true">+</span></span>
+        </button>
+        <button class="printer-card" type="button" data-printer="s1" aria-pressed="false" aria-controls="printer-guide">
+          <span class="printer-art art-s1"><canvas data-printer-art="s1" aria-hidden="true"></canvas><span class="chip">FULL-SIZE SD</span></span>
+          <span class="printer-card-label"><strong>Ender-3 S1</strong><span>Color screen + knob</span><span class="card-indicator" aria-hidden="true">+</span></span>
+        </button>
+        <button class="printer-card" type="button" data-printer="e5" aria-pressed="false" aria-controls="printer-guide">
+          <span class="printer-art art-e5"><canvas data-printer-art="e5" aria-hidden="true"></canvas><span class="chip">MICROSD / TF</span></span>
+          <span class="printer-card-label"><strong>Ender-5 Pro</strong><span>Blue LCD + knob</span><span class="card-indicator" aria-hidden="true">+</span></span>
+        </button>
+      </div>
+      <article id="printer-guide" class="window printer-guide" aria-labelledby="printer-guide-title"></article>
+      <div class="machine-checks">
+        <details><summary>Before you start</summary><p>Check that the area around the moving bed is clear, the plate is seated, and there’s enough of the right filament. Use the <a href="#filament">filament guide</a> if you need to switch spools.</p></details>
+        <details><summary>When the print is done</summary><p>Wait until the printer has stopped and the plate has cooled. Lift the cool, flexible build sheet by the edges and gently bend it away from the machine to pop the print off. If it won’t release with a gentle flex, ask staff. Clear the purge line, reseat the plate, and take your drive or card.</p></details>
+      </div>
+    </section>
+
+    <section id="filament" class="section" aria-labelledby="filament-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">AT THE MACHINE</p><h2 id="filament-title">Explore the printer in 3D</h2></div>
+        <p>Find the USB or card slot, or follow the highlighted path to load and unload filament.</p>
+      </div>
+      <div class="window filament-window">
+        <div class="window-bar"><span>◇ &nbsp; PRINTER ANATOMY</span><span>ILLUSTRATED HARDWARE</span></div>
+        <div class="filament-layout">
+          <figure class="printer-view">
+            <canvas id="printer-model" role="img" aria-describedby="filament-caption"></canvas>
+            <div class="printer-view-actions">
+              <button type="button" id="printer-orbit" class="orbit" aria-label="Rotate the printer model" title="Rotate the printer model">↻</button>
+              <button type="button" id="printer-reset" class="orbit" aria-label="Reset the printer model view" title="Reset the printer model view">⌂</button>
+            </div>
+            <figcaption id="filament-caption"><span id="model-highlight"></span><span>Drag to orbit</span></figcaption>
+          </figure>
+          <div class="filament-copy">
+            <label for="filament-printer"><strong>Printer</strong></label>
+            <select id="filament-printer"><option value="ke">Ender-3 V3 KE</option><option value="s1">Ender-3 S1</option><option value="e5">Ender-5 Pro</option></select>
+            <p id="sensor-note" class="note"></p>
+            <div id="filament-modes" class="tab-row" role="group" aria-label="Printer walkthrough"><button type="button" data-filament-mode="load" aria-pressed="true">Load</button><button type="button" data-filament-mode="unload" aria-pressed="false">Unload</button><button type="button" data-filament-mode="media" aria-pressed="false">USB / card slot</button></div>
+            <div id="filament-steps" class="filament-steps" role="group" aria-label="Filament steps"></div>
+            <div class="filament-detail" aria-live="polite"><h3 id="filament-step-title"></h3><p id="filament-step-body"></p></div>
+            <p class="filament-refs"><a id="filament-reference" class="text-link" href="#printers">Creality loading guide</a> <span aria-hidden="true">·</span> <a id="printer-photo" class="text-link" href="#printers">Creality reference photos</a></p>
+          </div>
+        </div>
+      </div>
+
     </section>
 
     <section id="care" class="section" aria-labelledby="care-title">
@@ -253,50 +387,24 @@
       </div>
     </section>
 
-    <section id="advanced" class="section" aria-labelledby="advanced-title">
-      <div class="section-heading">
-        <div><p class="eyebrow">ADVANCED</p><h2 id="advanced-title">Print in two colours</h2></div>
-        <p>One nozzle can make a stripe or raised lettering by switching filament between layers. Try the swap on a short test print first.</p>
+    <section id="buying" class="section" aria-labelledby="buying-title">
+      <div class="section-heading"><div><p class="eyebrow">FOR YOUR OWN WORKSHOP</p><h2 id="buying-title">Buying your own printer?</h2></div><p>Dr. FixBoi’s shortlist is Bambu Lab and Prusa. Compare the actual printer, spool system, and accessories as one purchase.</p></div>
+      <div class="buyer-grid">
+        <article class="window"><div class="window-bar">BAMBU LAB</div><div class="card-body"><p><strong>Why consider it?</strong> Many models come assembled with guided setup, automatic calibration, and integrated Bambu Studio presets. Compatible AMS units can switch spools automatically.</p><p><strong>What to check</strong> AMS versions, hotends, and accessories vary by printer. Check which spools and flexible filaments work, which network features you need, and what the complete bundle costs.</p><a class="text-link" href="https://bambulab.com/en/ams">Bambu Lab AMS</a></div></article>
+        <article class="window"><div class="window-bar">PRUSA</div><div class="card-body"><p><strong>Why consider it?</strong> Detailed maintenance instructions, replacement parts, and open-source PrusaSlicer make it approachable to learn and service. The MMU3 adds spool switching on compatible printers. The XL offers multiple toolheads.</p><p><strong>What to check</strong> A kit takes assembly time. Compare assembled pricing, the enclosure, and the cost of the MMU or extra tools. Check availability and delivery where you live.</p><a class="text-link" href="https://help.prusa3d.com/article/prusa-printer-upgrades_796284">Prusa models and upgrades</a></div></article>
       </div>
-      <div class="window colour-window">
-        <div class="window-bar"><span>◇ &nbsp; COLOUR CHANGE PREVIEW</span></div>
-        <div class="colour-layout">
-          <div class="colour-view">
-            <canvas id="colour-model" role="img" aria-describedby="colour-summary" aria-label="Practice arch printed in two colours with a horizontal colour change."></canvas>
-            <label class="scrub-label" for="colour-layer">First layer in the second colour <output id="colour-readout"></output></label>
-            <input type="range" id="colour-layer" min="15" max="105" value="72">
-            <p id="colour-summary"></p>
-          </div>
-          <div class="card-body colour-copy">
-            <ol class="clean-steps">
-              <li><strong>Pick a layer.</strong> In Preview, find the first layer of new colour. For raised lettering, it’s the first layer that prints only the letters. Keep variable layer heights in mind and use the preview as your reference.</li>
-              <li><strong>Schedule a tested pause.</strong> Use a pause method tested on the exact machine and firmware. Ask staff before changing the machine profile. Slice again if the slicer needs it, then export the new G-code. Have both spools ready in the same approved material, such as PLA with PLA.</li>
-              <li><strong>Swap, purge, and resume.</strong> Wait for the head to stop and park. Unload the old filament and feed the new one at its approved load temperature. Purge until the new colour runs clean, clear the loose strand with the approved tool, and resume from the printer controls. Watch the first new layer.</li>
-            </ol>
-            <p class="note">If the machine has no tested pause workflow, print the colours as separate pieces and assemble them. That also works for side-by-side colours on the same layer.</p>
-          </div>
-        </div>
+      <div class="buyer-details">
+        <details><summary>Single nozzle or multiple tools?</summary><p><strong>Single nozzle with an AMS or MMU.</strong> A feeder swaps spools into the same hotend. It can print many colours, including within one layer. Each swap takes time and purges the old colour, so frequent swaps can increase both waste and print time.</p><p><strong>Two nozzles or a toolchanger.</strong> Different filaments can stay loaded in separate nozzles or parked tools. This can cut purging and make different print temperatures or support materials easier to manage. It costs more, still takes time to change tools, and may need a wipe or prime. A Bambu H2D has two nozzles. A multi-tool Prusa XL can use separate toolheads.</p><p>Check material compatibility for the actual printer and feeder. Two hotends can run different temperatures, but the materials still have to work together on the same part and bed.</p><a class="text-link" href="https://bambulab.com/en/h2d">Bambu H2D</a> · <a class="text-link" href="https://help.prusa3d.com/article/printing-without-purge-tower-on-the-xl-multi-tool_649633">Prusa XL purging</a></details>
+        <details><summary>What can the nozzle print?</summary><ul class="plain-list"><li><strong>0.2–0.25 mm</strong> for fine text and miniatures. Expect longer prints. Filled filaments can clog tiny openings.</li><li><strong>0.4 mm</strong> for everyday PLA and other supported, unfilled plastics. Start here for general use.</li><li><strong>0.6–0.8 mm</strong> for larger beads, thicker walls, and faster large parts when the hotend can keep up. Small details are less sharp.</li><li><strong>Hardened or wear-resistant steel</strong> for abrasive filaments like many carbon-fibre, glass-fibre, or glow blends. Match the diameter and material to the filament’s requirements. A hardened nozzle alone says little about hotend temperature, enclosure needs, or feeder compatibility.</li></ul><a class="text-link" href="https://help.prusa3d.com/article/prusa-nozzle-types-for-nextruder-printers_928993">Prusa nozzle guide</a> · <a class="text-link" href="https://cdn1.bambulab.com/filament/filament-guide/250123/filament-guide-en.pdf">Bambu filament guide</a></details>
+        <details><summary>Questions to ask before you buy</summary><ul class="plain-list"><li>What is the largest part I expect to print?</li><li>Do I mostly print PLA, or do my materials need a hotter nozzle, an enclosure, and suitable ventilation?</li><li>Do I need side-by-side colours often enough to pay for automated swaps or separate tools?</li><li>What will the printer, feeder, spare nozzles, build plates, and shipping cost together?</li><li>Can I get replacement parts and help locally? Will it fit where I plan to put it?</li></ul></details>
       </div>
-      <div class="advanced-notes">
-        <details><summary>Where to put a pause</summary>
-          <dl class="pause-list">
-            <dt>UltiMaker Cura</dt><dd>Use Extensions › Post Processing › Modify G-Code › Add a script › Pause at Height. Staff select the tested pause method. Remove the script before exporting an unrelated job.</dd>
-            <dt>OrcaSlicer</dt><dd>Slice the plate, move the Preview layer slider to the change, and right-click the layer slider to look for Add Pause. Use the lab-approved printer preset.</dd>
-            <dt>Creality Print</dt><dd>In Preview, check the layer slider’s context menu for Add Pause or the lab-tested colour-change option. Versions and printer profiles differ. Verify that the pause and resume work on the printer with a short test job.</dd>
-          </dl>
-          <p>A Filament Change command can be ignored on some firmware even when the slicer offers it. The same pause method may behave differently on the KE, S1, and 5 Pro.</p>
-          <a class="text-link" href="https://github.com/Ultimaker/Cura/blob/main/plugins/PostProcessingPlugin/scripts/PauseAtHeight.py">Cura pause reference</a>
-        </details>
-        <details><summary>Test fits before a long print</summary><p>Print a small sample of a joint or hole. A perfectly matching size in CAD can bind in real plastic. Leave designed clearance, check it with the actual mating part, and adjust the model before committing to the full job.</p></details>
-        <details><summary>Plan for strength and finish</summary><p>Orient thin or loaded parts so the main force runs along layers where practical. Keep an important face away from supports, and use a small test to check fit and surface quality. Save the slicer project so you can repeat the result on the same machine later.</p></details>
-      </div>
-    </section>
-
-    <section id="quiz" class="section quiz-section" aria-labelledby="quiz-title">
-      <div class="section-heading"><div><p class="eyebrow">OPTIONAL REVIEW</p><h2 id="quiz-title">Ready to print?</h2></div><p>Try a short review before your first solo print.</p></div>
-      <div class="window quiz-window"><div class="window-bar">✦ &nbsp; QUICK CHECK</div><div id="quiz-content" class="card-body"></div></div>
     </section>
   </main>
+  <dialog id="quiz" class="window quiz-window" aria-labelledby="quiz-title">
+    <div class="window-bar"><span>✦ &nbsp; OPTIONAL REVIEW</span><button type="button" id="quiz-close" aria-label="Close quiz">×</button></div>
+    <div class="quiz-dialog-intro"><h2 id="quiz-title">Ready to print?</h2></div>
+    <div id="quiz-content" class="card-body"></div>
+  </dialog>
   <footer><div class="shell footer-inner"><span>✦ &nbsp; Dr. FixBoi®’s Print Lab</span><span>SAPL student guide</span><a href="#home">Back to top</a></div></footer>
 </body>
 </html>

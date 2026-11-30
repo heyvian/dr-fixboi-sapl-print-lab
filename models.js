@@ -64,8 +64,27 @@ const PrintArt = (() => {
     return [shape];
   }
 
-  function slices(z, flat) {
-    return flat ? flatSlice() : uprightSlice(z);
+  const archHeights = {upright:[61,24],flat:[42,16.5],inverted:[61,24],split:[21,8.25]};
+  const archHeight = layout => archHeights[layout][1];
+  const archLayout = settings => settings.layout || (settings.flat ? "flat" : "upright");
+  const needsSupports = layout => layout === "upright";
+
+  function slices(z, layout) {
+    if (layout === "upright") return uprightSlice(z);
+    if (layout === "inverted") return uprightSlice(61-z);
+    if (layout === "flat") return flatSlice();
+    const [flat] = flatSlice();
+    return [
+      flat.map(([x,y]) => [x-48,y]),
+      flat.map(([x,y]) => [48-x,-y])
+    ];
+  }
+
+  function brimFootprint(layout) {
+    if (layout === "upright") return [box(-47,-18,-26,26),box(18,47,-26,26)];
+    if (layout === "inverted") return [box(-41,41,-26,26)];
+    if (layout === "split") return [box(-94,-2,-34,34),box(2,94,-34,34)];
+    return [box(-47,47,-34,34)];
   }
 
   function gridBackground(ctx,w,h) {
@@ -79,28 +98,29 @@ const PrintArt = (() => {
   }
 
   function crossSection(ctx, w, h, settings) {
-    const { flat, brim, supports, walls, infill, progress } = settings;
-    const full = flat ? 42 : 61;
+    const {brim,supports,walls,infill,progress} = settings;
+    const layout = archLayout(settings);
+    const full = archHeights[layout][0];
+    const extent = layout === "split" ? 98 : 52;
     const z = full * progress;
     const solid = progress <= .035 || progress >= .975;
-    const scale = Math.min(w / 122, h / 92);
+    const scale = Math.min(w / (extent*2+18),h / 92);
     const project = ([x,y]) => [w / 2 + x * scale, h / 2 - y * scale];
-    for (let i = -50; i <= 50; i += 10) {
+    for (let i = -Math.floor(extent/10)*10; i <= extent; i += 10) {
       path(ctx, [project([i,-37]),project([i,37])], null, "#9470a853", 1, false);
-      if (Math.abs(i) <= 30) path(ctx, [project([-52,i]),project([52,i])], null, "#9470a853", 1, false);
+      if (Math.abs(i) <= 30) path(ctx, [project([-extent,i]),project([extent,i])], null, "#9470a853", 1, false);
     }
     if (brim && progress <= .065) {
-      const outlines = flat ? [box(-47,47,-35,35)] : [box(-46,-19,-25,25),box(19,46,-25,25)];
-      for (const outline of outlines) path(ctx, outline.map(project), null, palette.brim, 2);
+      for (const outline of brimFootprint(layout)) path(ctx, outline.map(project), null, palette.brim, 2);
     }
-    if (supports && !flat && z < 46) {
+    if (supports && needsSupports(layout) && z < 46) {
       const gap = archGap(z);
       path(ctx, box(-gap+1,gap-1,-18,18).map(project), "#38647b", palette.support, 1.2);
       for (let x = -gap + 3; x < gap - 2; x += 4) {
         path(ctx, [project([x,-18]),project([x,18])], null, palette.support, 1.2, false);
       }
     }
-    for (const shape of slices(z,flat)) {
+    for (const shape of slices(z,layout)) {
       const outer = shape.map(project);
       ctx.save();
       path(ctx, outer, "#472544");
@@ -124,31 +144,32 @@ const PrintArt = (() => {
   }
 
   function perspective(ctx,w,h, settings) {
-    const { flat, brim, supports, progress, count, angle, pitch, view } = settings;
+    const {brim,supports,progress,count,angle,pitch,view} = settings;
+    const layout = archLayout(settings);
     gridBackground(ctx,w,h);
     if (view === "layer") {
       crossSection(ctx,w,h,settings);
       return;
     }
 
-    const full = flat ? 42 : 61;
+    const full = archHeights[layout][0];
     const height = full * progress;
     const secondColour = z => settings.swapAt !== undefined && z / full >= settings.swapAt;
-    const scale = Math.min(w / 128, h / 105) * (settings.hero ? 1.06 : 1);
+    const extent = layout === "split" ? 100 : 56;
+    const scale = Math.min(w / (extent*2+16),h / 105) * (settings.hero ? 1.06 : 1);
     const c = Math.cos(angle), s = Math.sin(angle);
     const vertical = Math.cos(pitch), floor = Math.sin(pitch);
     const project = ([x,y,z]) => [w / 2 + scale * (x*c - y*s), h*.68 + scale * ((x*s + y*c)*floor - z*vertical)];
     const depth = ([x,y,z]) => (x*s + y*c)*vertical + z*floor;
-    const plane = box(-56,56,-43,43);
+    const plane = box(-extent,extent,-43,43);
     path(ctx, atZ(plane,-1.5).map(project), "#27172f", "#9c73b3", 1);
-    for (let x=-56; x<=56; x+=8) path(ctx, [[x,-43,-1.46],[x,43,-1.46]].map(project), null, "#674777", .74, false);
-    for (let y=-43; y<=43; y+=8) path(ctx, [[-56,y,-1.46],[56,y,-1.46]].map(project), null, "#674777", .74, false);
-    path(ctx, [[-56,43,-1.1],[56,43,-1.1]].map(project), null, "#ec8cc1", 1.1, false);
-    path(ctx, [[-56,-43,-1.1],[-56,43,-1.1]].map(project), null, "#cadd8c", 1.1, false);
+    for (let x=-extent; x<=extent; x+=8) path(ctx, [[x,-43,-1.46],[x,43,-1.46]].map(project), null, "#674777", .74, false);
+    for (let y=-43; y<=43; y+=8) path(ctx, [[-extent,y,-1.46],[extent,y,-1.46]].map(project), null, "#674777", .74, false);
+    path(ctx, [[-extent,43,-1.1],[extent,43,-1.1]].map(project), null, "#ec8cc1", 1.1, false);
+    path(ctx, [[-extent,-43,-1.1],[-extent,43,-1.1]].map(project), null, "#cadd8c", 1.1, false);
 
     if (brim) {
-      const rings = flat ? [box(-47,47,-34,34)] : [box(-47,-18,-26,26),box(18,47,-26,26)];
-      for (const ring of rings) path(ctx, atZ(ring,0).map(project), "#bfd92645", palette.brim, 1.2);
+      for (const ring of brimFootprint(layout)) path(ctx, atZ(ring,0).map(project), "#bfd92645", palette.brim, 1.2);
     }
 
     const faces = [];
@@ -157,7 +178,7 @@ const PrintArt = (() => {
       faces.push({points,fill,line,width,average});
     }
 
-    if (supports && !flat) {
+    if (supports && needsSupports(layout)) {
       for (let x = -20; x <= 20; x += 5) {
         const top = Math.min(height,23 + Math.sqrt(23**2 - x**2));
         for (const y of [-16,-5,6,16]) {
@@ -181,9 +202,9 @@ const PrintArt = (() => {
       if (high - low < .0001) continue;
       const changed = secondColour((low+high)/2);
       // The cutout changes within and between bands. Sample just inside both edges.
-      const mid = slices((low+high)/2,flat);
-      const lower = slices(low + (high-low)*.02,flat);
-      const upper = slices(high - (high-low)*.02,flat);
+      const mid = slices((low+high)/2,layout);
+      const lower = slices(low + (high-low)*.02,layout);
+      const upper = slices(high - (high-low)*.02,layout);
       const merging = lower.length !== upper.length;
       mid.forEach((shape, part) => {
         const bottom = merging ? shape : lower[part];
@@ -194,9 +215,9 @@ const PrintArt = (() => {
           if (dx*c - dy*s >= 0) return;
           const normalLength = Math.hypot(dx,dy) || 1;
           const brightness = clamp((dy * .7 - dx * .48) / normalLength,-1,1);
-          const tone = 63 + brightness * 13 + (index % 3) * 1.2;
+          const tone = 63 + brightness * 13 + (settings.prepare ? 0 : (index % 3) * 1.2);
           const hue = changed ? 150 : 325;
-          add([[...bottom[edge],low],[...bottom[next],low],[...top[next],high],[...top[edge],high]], `hsl(${hue} 77% ${tone}%)`, `hsl(${hue} 63% ${tone-10}%)`, .47);
+          add([[...bottom[edge],low],[...bottom[next],low],[...top[next],high],[...top[edge],high]], `hsl(${hue} 77% ${tone}%)`, settings.prepare ? null : `hsl(${hue} 63% ${tone-10}%)`, .47);
         });
         if (index === boundaries.length - 2 || merging) {
           add(atZ(top,high), changed ? "#aef9d3" : "#ffadd6", changed ? "#c8ffe3" : "#ffcae5", .7);
@@ -207,13 +228,13 @@ const PrintArt = (() => {
     faces.sort((a,b) => a.average - b.average);
     for (const face of faces) path(ctx, face.points.map(project), face.fill,face.line,face.width);
     if (progress >= .999) {
-      for (const top of slices(full,flat)) path(ctx, atZ(top,full).map(project), null, secondColour(full) ? "#c8ffe3" : "#ffcee6", .88);
+      for (const top of slices(full,layout)) path(ctx, atZ(top,full).map(project), null, secondColour(full) ? "#c8ffe3" : "#ffcee6", .88);
     }
   }
 
   function orbitView(canvas, rotateButton, render, options = {}) {
-    const { yaw = -.39, elevation = .57, resetButton, canDrag = () => true } = options;
-    let angle = yaw, pitch = elevation;
+    const { getHome = () => [-.39,.57], resetButton, canDrag = () => true } = options;
+    let [angle,pitch] = getHome();
     const draw = canvasView(canvas,(ctx,w,h) => render(ctx,w,h,angle,pitch));
     let pointer = null;
     function endDrag(event) {
@@ -236,7 +257,8 @@ const PrintArt = (() => {
     canvas.addEventListener("pointercancel",endDrag);
     canvas.addEventListener("lostpointercapture",endDrag);
     rotateButton.addEventListener("click",() => { angle += Math.PI / 4; draw(); });
-    resetButton?.addEventListener("click", () => { angle = yaw; pitch = elevation; draw(); });
+    draw.reset = () => { [angle,pitch] = getHome(); draw(); };
+    resetButton?.addEventListener("click",draw.reset);
     return draw;
   }
 
@@ -249,69 +271,6 @@ const PrintArt = (() => {
   function previewArch(canvas, getSettings) {
     return canvasView(canvas,(ctx,w,h) => {
       perspective(ctx,w,h,{angle:-.39,pitch:.62,progress:1,count:120,...getSettings()});
-    });
-  }
-
-  function printer(canvas, model) {
-    canvasView(canvas,(ctx,w,h) => {
-      const scale = Math.min((w-10)/192,(h-8)/158);
-      ctx.translate(w / 2 - 96 * scale + (w > 190 ? 8 : 0), h / 2 - 77 * scale + 5);
-      ctx.scale(scale,scale);
-      const body = "#32263f", dark = "#21172b", rail = "#52455f", highlight = "#857294";
-      const accent = model === "ke" ? "#8ae1f0" : model === "s1" ? "#f9a1ce" : "#ddef90";
-      const line = (points,color,width) => path(ctx,points,null,color,width,false);
-      const face = (points,color) => path(ctx,points,color,dark,1.2);
-      function beam(points,width=7) {
-        line(points,dark,width + 2);
-        line(points,body,width);
-        line(points,highlight,.68);
-      }
-      function display(x,y,screen,knob) {
-        face([[x,y],[x+28,y-4],[x+31,y+13],[x+4,y+17]],body);
-        face([[x+3,y+2],[x+knob,y-1],[x+knob+2,y+9],[x+5,y+12]],screen);
-        line([[x+7,y+5],[x+15,y+4]],"#e3f7ff",.8);
-        if (knob < 24) {
-          ctx.beginPath();ctx.arc(x+26,y+7,2.6,0,Math.PI*2);ctx.fillStyle=highlight;ctx.fill();
-        }
-      }
-      function bed(y) {
-        face([[46,y+6],[126,y-7],[152,y+15],[65,y+32]],rail);
-        face([[46,y+1],[126,y-12],[152,y+10],[65,y+27]],"#51425f");
-        for (let i=0;i<4;i++) line([[51+i*5,y+4+i*6],[132+i*6,y-10+i*6]],"#a58db0",.5);
-        line([[65,y+27],[152,y+10]],accent,1.15);
-      }
-      face([[19,134],[129,113],[177,132],[66,154]],"#3b24582b");
-      if (model === "e5") {
-        const bl=[37,124], br=[125,137], fr=[159,116], fl=[71,103];
-        beam([bl,br,fr,fl,bl]);
-        beam([fl,[71,21],[159,35],fr]);
-        beam([bl,[37,41],[125,54],br]);
-        bed(86);
-        beam([[37,41],[71,21],[159,35],[125,54],[37,41]],7);
-        beam([[52,45],[141,60]],5);
-        face([[89,47],[102,49],[102,62],[90,60]],rail);
-        line([[94,61],[95,68]],"#cfa263",2);
-        line([[148,30],[146,20],[128,23],[97,48]],highlight,1.6);
-        display(130,119,"#6f9cdc",18);
-      } else {
-        face([[37,112],[113,96],[153,118],[68,137]],rail);
-        face([[37,112],[68,137],[68,148],[37,123]],dark);
-        face([[68,137],[153,118],[153,130],[68,148]],body);
-        beam([[49,112],[49,34],[132,18],[132,104]],9);
-        line([[53,109],[53,35]],"#a58bad",1.3);
-        line([[128,103],[128,21]],"#a58bad",1.3);
-        beam([[49,65],[132,49]],7);
-        face([[86,54],[111,49],[111,69],[87,74]],body);
-        face([[88,56],[103,53],[103,68],[88,70]],rail);
-        ctx.beginPath();ctx.arc(96,62,5,0,Math.PI*2);ctx.fillStyle=dark;ctx.fill();
-        line([[95,74],[95,79]],"#d9a46f",2.5);
-        line([[105,52],[120,28],[117,13],[106,9]],highlight,1.6);
-        line([[106,14],[106,7],[121,4]],dark,3.1);
-        ctx.beginPath();ctx.ellipse(120,9,9,6,.2,0,Math.PI*2);ctx.fillStyle=body;ctx.fill();ctx.strokeStyle=highlight;ctx.stroke();
-        bed(99);
-        display(143,105,accent,model === "ke" ? 24 : 18);
-        line([[75,142],[84,140]],accent,1);
-      }
     });
   }
 
@@ -365,5 +324,36 @@ const PrintArt = (() => {
     });
   }
 
-  return { interactiveArch, previewArch, orbitView, gridBackground, path, label, printer, media, sampleLayer };
+  function tensile(canvas,getForce) {
+    return canvasView(canvas,(ctx,w,h) => {
+      gridBackground(ctx,w,h);
+      const scale=Math.min(w/320,h/195);
+      ctx.translate(w/2,h/2);
+      ctx.scale(scale,scale);
+      const across=getForce()==="across";
+      const pink="#fa90c3", lime="#e5fa83";
+      for (let row=0;row<10;row++) {
+        const y=-35+row*7;
+        const split=across && row>=5 ? 9 : 0;
+        path(ctx,[[-81,y+split],[81,y+split],[81,y+split+5],[-81,y+split+5]],row%2 ? pink : "#d975ae","#4c2a50",.65);
+      }
+      function arrow(x,y,dx,dy) {
+        const norm=Math.hypot(dx,dy), ux=dx/norm, uy=dy/norm;
+        const end=[x+dx,y+dy];
+        path(ctx,[[x,y],end],null,lime,2.4,false);
+        path(ctx,[end,[end[0]-ux*10+uy*4,end[1]-uy*10-ux*4],[end[0]-ux*10-uy*4,end[1]-uy*10+ux*4]],lime);
+      }
+      if (across) {
+        arrow(0,-45,0,-28);
+        arrow(0,52,0,27);
+        path(ctx,[[-80,4],[-49,3],[-18,6],[9,4],[30,6],[82,4]],null,"#ffd1ea",1.2,false);
+      } else {
+        arrow(-89,0,-43,0);
+        arrow(89,0,43,0);
+      }
+      label(ctx,across ? "PULL ACROSS LAYER JOINS" : "PULL ALONG THE LINES",-99,-83,"#eedff4",10);
+    });
+  }
+
+  return { archHeight, needsSupports, interactiveArch, previewArch, orbitView, canvasView, gridBackground, path, label, media, sampleLayer, tensile };
 })();
