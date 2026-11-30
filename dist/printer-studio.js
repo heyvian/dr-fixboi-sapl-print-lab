@@ -125,28 +125,48 @@ const PrinterStudio = (() => {
     ctx.fill();
   }
 
+  function ground(ctx,w,h,view) {
+    const p=new T.Vector3(0,0,0).project(view.camera);
+    const x=(p.x+1)*w/2,y=(1-p.y)*h/2;
+    const radius=Math.min(w*.31,h*.4);
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(1,.31);
+    const gradient=ctx.createRadialGradient(0,0,4,0,0,radius);
+    gradient.addColorStop(0,"#31203b55");
+    gradient.addColorStop(.70,"#43365328");
+    gradient.addColorStop(1,"#43365300");
+    ctx.fillStyle=gradient;
+    ctx.fillRect(-radius,-radius,2*radius,2*radius);
+    ctx.restore();
+  }
+
   function draw(ctx,w,h,key,part,angle,pitch,thumbnail=false) {
-    const gl=getRenderer();
-    if (!gl) return false;
     const view=setup(key);
     const slot=part==="slot";
     if (!thumbnail) stage(ctx,w,h);
-    const ratio=Math.min(window.devicePixelRatio || 1,1.65);
-    const newWidth=Math.max(1,Math.round(w*ratio));
-    const newHeight=Math.max(1,Math.round(h*ratio));
-    if (width!==newWidth || height!==newHeight) {
-      width=newWidth;
-      height=newHeight;
-      gl.setSize(width,height,false);
-    }
     aim(view,w,h,angle,pitch,slot,thumbnail);
     view.filament.visible=!thumbnail && !slot;
-    gl.shadowMap.needsUpdate=!view.shadowReady;
-    gl.render(view.scene,view.camera);
-    view.shadowReady=true;
-    ctx.drawImage(gl.domElement,0,0,w,h);
+    const gl=getRenderer();
+    if (gl) {
+      const ratio=Math.min(window.devicePixelRatio || 1,1.65);
+      const newWidth=Math.max(1,Math.round(w*ratio));
+      const newHeight=Math.max(1,Math.round(h*ratio));
+      if (width!==newWidth || height!==newHeight) {
+        width=newWidth;
+        height=newHeight;
+        gl.setSize(width,height,false);
+      }
+      gl.shadowMap.needsUpdate=!view.shadowReady;
+      gl.render(view.scene,view.camera);
+      view.shadowReady=true;
+      ctx.drawImage(gl.domElement,0,0,w,h);
+    } else {
+      ground(ctx,w,h,view);
+      PrinterRaster.draw(ctx,w,h,view);
+    }
     if (!thumbnail && view.points[part]) marker(ctx,w,h,view.points[part],view.camera,key,slot);
-    return true;
+    return gl ? "webgl" : "canvas";
   }
 
   function angle(key,part) {
