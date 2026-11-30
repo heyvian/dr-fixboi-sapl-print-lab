@@ -131,14 +131,97 @@ const PrintLessons = {
     lift: "The edge curls upward and leaves a visible gap underneath. The nozzle can catch it and drag the print. Stop the job if the part is lifting, then let the plate cool before you handle it."
   },
   quiz: [
-    { prompt: "You just downloaded an STL. What goes on the printer’s drive or card?", choices: ["The same STL", "G-code sliced for that exact printer", "A screenshot of the model"], answer: 1, why: "The slicer turns the shape into machine moves. Slice again if you change printers." },
-    { prompt: "What do thinner layers usually change?", choices: ["The part needs no supports", "The part gets wider", "Slopes can look smoother and printing takes more passes"], answer: 2, why: "Thinner layers leave smaller steps on slopes, but the nozzle has to make more passes." },
-    { prompt: "Which media fits the stock Ender-3 S1?", choices: ["Full-size SD card", "USB-A flash drive", "Bare microSD card"], answer: 0, why: "The S1 has a full-size SD slot. The KE uses a USB drive and the Ender-5 Pro uses microSD (TF)." },
-    { prompt: "What does a brim add?", choices: ["More fill in the middle of the part", "Extra lines around the base to help it stick", "A set of pillars underneath every overhang"], answer: 1, why: "A brim widens the first-layer footprint and can help keep corners down." },
-    { prompt: "A corner starts lifting during the first layer. What can you try at the next attempt?", choices: ["Turn the bed knobs while it’s moving", "Pull the part off while it’s printing", "Clean and reseat the plate, or put a broader face down and re-slice"], answer: 2, why: "You can improve the footprint and remove oil without changing machine calibration." },
-    { prompt: "What should you check before taking a finished print off?", choices: ["The printer has stopped moving and the plate has cooled", "The nozzle is still at printing temperature", "The media is still being read"], answer: 0, why: "When the flexible sheet is cool, lift it by the edges and gently flex it to pop the print off." },
-    { prompt: "Where does filament go first on the KE and S1?", choices: ["Into the nozzle from underneath", "Through the runout sensor, then into the print head", "Around the side of the sensor"], answer: 1, why: "Thread the sensor first so it can detect when the filament runs out." },
-    { prompt: "This spool-shaped part has two wide rims and a narrow middle. Where would the slicer add supports if you printed it upright?", image: "spacer-quiz.png", alt: "A pink spool-shaped part standing on its bottom rim, with a second wide rim at the top.", choices: ["Under the rim at the top", "On top of the upper rim", "Between the bottom rim and the build plate"], answer: 0, why: "The top rim extends beyond the narrow middle and starts over empty space. Supports give it something to print on." },
-    { prompt: "What can you check by moving the Preview layer slider all the way down?", choices: ["How long the last layer takes", "How much filament is left on the spool", "Which parts of the model touch the build plate on layer one"], answer: 2, why: "The bottom of the slider shows the first layer. Check the contact area and look for gaps before exporting." }
+    {
+      prompt:"The available printer has this model label. Which profile should you select before slicing?",
+      art:"profile", alt:"Printer label reading Ender-3 S1.",
+      choices:["Ender-3 V3 KE", "Ender-3 S1", "Ender-3 S1 Pro"], answer:1,
+      why:"Match the exact model and the nozzle it actually has. Similar names can hide differences in size, starting moves, and speed.",
+      review:["slicers","Choosing a slicer profile"]
+    },
+    {
+      prompt:"You have a model file and the machine profile is correct. Which file goes on the printer’s card or USB drive?",
+      art:"export", alt:"Three files labelled spacer.stl, spacer.3mf, and spacer.gcode.",
+      choices:["The STL from the modeling app", "The editable 3MF project", "The G-code exported by the slicer"], answer:2,
+      why:"The STL describes the shape and the 3MF can save your project. The exported G-code contains the moves for the chosen printer.",
+      review:["file-formats","Model files and G-code"]
+    },
+    {
+      prompt:"Which layer height would usually make the same sloping surface look smoother?",
+      art:"height", alt:"Two copies of the same slope. A has thinner, shorter stair steps. B has thicker, taller steps.",
+      choices:["A · 0.12 mm", "B · 0.28 mm", "Both create the same steps"], answer:0,
+      why:"Thinner layers make smaller steps on the slope. The printer usually takes longer because it has more layers to put down.",
+      review:["lab","Layer height"]
+    },
+    {
+      prompt:"The walls and infill pattern are the same. What setting changed to put more orange lines inside the right-hand part?",
+      art:"infill", alt:"Two cross-sections with the same two pink wall lines. The right cross-section has more closely spaced orange lines inside.",
+      choices:["Wall count increased", "Layer height decreased", "Infill density increased"], answer:2,
+      why:"Infill density changes how much of the inside is filled. With the same pattern, higher density generally packs lines closer and uses more plastic.",
+      review:["lab","Infill and wall settings"]
+    },
+    {
+      prompt:"You want a thicker shell around the outside and the same fill pattern in the middle. What should you change?",
+      art:"walls", alt:"Two cross-sections with the same orange infill spacing. The right part has four pink wall loops; the left has two.",
+      choices:["Raise the infill density", "Add more walls", "Add a wider brim"], answer:1,
+      why:"Walls are printed around the perimeter of each layer. Extra wall loops thicken the shell directly.",
+      review:["lab","Infill and wall settings"]
+    },
+    {
+      prompt:"If you print this spacer upright, where does its overhanging rim need supports?",
+      art:"supports", alt:"Side view of a spool-shaped spacer. A points above the top rim, B points beside the bottom rim, and C points under the wide top rim.",
+      choices:["A · Above the rim", "B · Next to the base", "C · Under the top rim"], answer:2,
+      why:"The top rim extends past the narrow neck, so its outer edge would start over empty space. Support goes underneath that overhang.",
+      review:["supports-guide","Supports and overhangs"]
+    },
+    {
+      prompt:"Which cut gives you two pieces that can both print wide-rim-down and get narrower as they rise?",
+      art:"cut", alt:"Cut A goes horizontally through the narrow waist. Cut B goes vertically down the centre from rim to rim. Cut C goes horizontally through the top rim.",
+      solution:["cut-result","Two halves after cut A. On each half, the wide rim is on the plate and the cut face is on top."],
+      choices:["A · Through the waist", "B · Down the centre", "C · Through the top rim"], answer:0,
+      why:"Cut through the waist, then flip one half. Both halves sit on a wide rim and build inward, so there’s no upper rim hanging in midair.",
+      review:["supports-guide","Avoiding supports by splitting"]
+    },
+    {
+      prompt:"Which first-layer preview shows a brim touching the part to help hold its edges down?",
+      art:"brim", alt:"Top views of three first layers. A has a ring with a gap around the part. B has extra lines attached to the edges. C sits on a full rectangular base.",
+      choices:["A · A ring with a gap", "B · Extra lines joined to the part", "C · A full base under the part"], answer:1,
+      why:"A brim joins the outside edge of the first layer and widens the footprint. A skirt sits apart. A raft creates a base under the part.",
+      review:["lab","Brims and first-layer adhesion"]
+    },
+    {
+      prompt:"You pull the Preview layer slider down to the bottom. What can you check there?",
+      art:"preview", alt:"The Preview slider is near the bottom, with only a thin first layer visible on the plate.",
+      choices:["Which outlines touch the build plate on layer one", "How complete the top of the model will look", "How much filament is currently left on the spool"], answer:0,
+      why:"At the bottom you see the first layer. Check the size and shape of the contact areas before you print.",
+      review:["lab","Scrubbing the slicer preview"]
+    },
+    {
+      prompt:"You’re taking your job to the stock Ender-3 S1. Which pictured media fits its print-file slot?",
+      art:"media", alt:"A is a USB-A drive. B is a bare microSD card. C is a full-size SD card.",
+      choices:["A · USB-A flash drive", "B · Bare microSD card", "C · Full-size SD card"], answer:2,
+      why:"The S1 takes full-size SD. The Ender-5 Pro takes a bare microSD card, and the Ender-3 V3 KE takes USB-A.",
+      review:["printers","Printer media and slots"]
+    },
+    {
+      prompt:"Your file was sliced for PLA, but the printer has a PETG spool loaded. What’s a good next step?",
+      art:"material", alt:"The slicer’s material profile says PLA, and the label on the loaded spool says PETG.",
+      choices:["Change the filename from PLA to PETG", "Load approved PLA, or re-slice with the approved PETG profile", "Use the PLA file and add a brim"], answer:1,
+      why:"Material profiles set print temperatures and other behaviour. Match the G-code to the material actually going through the nozzle.",
+      review:["filament","Loading and checking filament"]
+    },
+    {
+      prompt:"This corner is lifting into the nozzle’s path. What should you do before trying again?",
+      art:"lift", alt:"An edge of the pink print has curled above the build plate and left a gap underneath.",
+      choices:["Wait for more layers to push the corner back down", "Add a brim to the already-running print", "Stop the print, let it cool, then check the plate and footprint"], answer:2,
+      why:"A lifted corner can catch the nozzle. A clean, seated plate and a wider footprint are good first checks. Ask staff if the problem keeps happening.",
+      review:["care","Troubleshooting first-layer adhesion"]
+    },
+    {
+      prompt:"The job is done and the bed still shows this temperature. When should you remove the print?",
+      art:"cool", alt:"Printer screen says Print complete and shows a 56 °C bed next to a print on a flexible plate.",
+      choices:["After the printer stops and the sheet is cool", "As soon as the screen says complete", "Once the nozzle cools, even if the sheet is still hot"], answer:0,
+      why:"Let the plate and print cool before lifting the flexible sheet by the edges. A gentle flex can release the part safely.",
+      review:["printers","After the print finishes"]
+    }
   ]
 };

@@ -164,9 +164,13 @@ details p{margin:.55rem 0 .1rem}
 .plain-list{padding-left:1.15rem;margin:.45rem 0 .1rem}
 .plain-list li{margin-bottom:.33rem;line-height:1.45}
 .quiz-window{max-width:48rem}
-.quiz-progress{font:500 .85rem var(--mono);color:#5a328a;margin:0 0 .55rem}
+.quiz-progress{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .75rem;font:500 .85rem var(--mono);color:#5a328a;margin:0 0 .55rem}
+.quiz-progress progress{flex:1;min-width:4rem;height:.48rem;accent-color:var(--purple)}
 .quiz-window h3{margin-bottom:.85rem}
-.quiz-picture{display:block;width:min(100%,25rem);height:auto;margin:0 auto .8rem;border:1px solid var(--edge);border-radius:5px}
+.quiz-picture{display:block;width:100%;height:auto;margin:0 auto .8rem;border:1px solid var(--edge);border-radius:5px}
+.quiz-explanation p{margin:0}
+.quiz-explanation p+p{margin-top:.34rem}
+.quiz-review-list{padding-left:1.25rem;margin:.2rem 0 .8rem}
 .answers{display:grid;gap:.48rem;margin-bottom:.9rem}
 .quiz-window .answer{text-align:left}
 .quiz-window .answer[aria-pressed=true]{outline:2px solid var(--purple);outline-offset:0;background:var(--lavender)}
