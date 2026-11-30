@@ -38,7 +38,7 @@ function showPrinter(key) {
       <div class="printer-hardware"><figure class="media-figure">
         <canvas id="media-diagram" aria-hidden="true"></canvas>
         <figcaption><strong>${printer.media}</strong>${printer.orientation}
-          ${key !== "ke" ? `<div class="media-alert"><span class="media-alert-icon" aria-hidden="true">!</span><div><strong>The card slot skips arm day.</strong><p>If it resists, stop. Recheck the slot markings and card orientation before trying again.</p></div></div>` : ""}
+          ${key !== "ke" ? `<div class="media-alert"><span class="media-alert-icon" aria-hidden="true">!</span><div><strong>If you need a hammer, something’s wrong.</strong><p>If it resists, stop. Recheck the slot markings and card orientation before trying again.</p></div></div>` : ""}
         </figcaption>
       </figure><div id="printer-controls" class="screen-practice"></div></div>
     </div>`;
