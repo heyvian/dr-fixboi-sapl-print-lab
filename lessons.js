@@ -12,7 +12,7 @@ const PrintLessons = {
       steps: [
         ["Save the file.", "Export the .gcode with the Ender-3 V3 KE profile. Copy it to the USB drive and eject the drive from your computer."],
         ["Open the USB file list.", "Insert the drive while the printer is idle. On the touchscreen, open Files and choose USB drive (the tab label varies by firmware)."],
-        ["Check and start.", "Tap your file and confirm the name, filament, and clear plate. Tap Print and follow the lab’s usual pre-print routine."],
+        ["Check and start.", "Tap your file and confirm the name, filament, and clear plate. Tap Print and keep clear while the printer homes and heats."],
         ["Watch the first layer.", "Stay until the lines are even and sticking. Leave the drive in until the print ends. If your lab uses LAN printing, staff can show you how to select the right printer."]
       ],
       source: "https://cdn.creality.com/ow/official/8b3ce46c-754d-4a8c-b5c2-8003b9f5e374.pdf"
@@ -23,7 +23,7 @@ const PrintLessons = {
       volume: "220 × 220 × 270",
       title: "Print from a full-size SD card",
       intro: "Check that the model label reads Ender-3 S1. Look for the color screen with a knob and the wide card slot on the front of the base.",
-      orientation: "Insert the contact edge first, with the gold contacts up and the label down on the stock slot. Check the markings on the machine and stop if it resists.",
+      orientation: "Insert the contact edge first, with the gold contacts up and the label down on the stock slot.",
       steps: [
         ["Save the file.", "Export the .gcode with the Ender-3 S1 profile. Save it to the top level of the lab’s SD card and eject the card from your computer."],
         ["Insert the card.", "Use the wide slot on the printer base. If your laptop only has USB, use an SD card reader at the computer."],
@@ -38,7 +38,7 @@ const PrintLessons = {
       volume: "220 × 220 × 300",
       title: "Print from a microSD card",
       intro: "Look for the cube-shaped frame and the Ender-5 Pro label on the base. The stock screen uses a knob, and the bed moves up and down inside the frame.",
-      orientation: "Use the narrow TF slot on the electronics enclosure. On the stock slot the contact edge goes first, gold contacts up and label down. Check the slot markings on your unit and stop if it resists.",
+      orientation: "Use the narrow TF slot on the electronics enclosure. On the stock slot the contact edge goes first, gold contacts up and label down.",
       steps: [
         ["Save the file.", "Export the .gcode using the Ender-5 Pro or the lab-approved profile. Use a microSD reader or SD adapter at your computer. Eject the card before removing it."],
         ["Insert the small card.", "Put the bare microSD card into the TF slot while the printer is idle. The nearby USB port is for a computer connection."],
@@ -68,7 +68,7 @@ const PrintLessons = {
   slicers: {
     cura: {
       name: "UltiMaker Cura",
-      source: "https://support.ultimaker.com/s/article/1667337556780",
+      source: "https://support.ultimaker.com/articles/Knowledge/1667411132925",
       steps: [
         ["Add the printer", "Settings › Printer › Add Printer", "Look under non-networked printers and select the exact Creality model. Confirm the nozzle size in the printer settings."],
         ["Import and place", "File › Open File(s) · Rotate · Scale", "Open an STL or 3MF. Put the largest suitable flat face on the bed, then check one known measurement in millimeters."],
@@ -114,6 +114,9 @@ const PrintLessons = {
     { prompt: "Which media fits the stock Ender-3 S1?", choices: ["Full-size SD card", "USB-A flash drive", "Bare microSD card"], answer: 0, why: "The S1 has a full-size SD slot. The KE uses a USB drive and the Ender-5 Pro uses microSD (TF)." },
     { prompt: "What does a brim add?", choices: ["More fill in the middle of the part", "Extra lines around the base to help it stick", "A set of pillars underneath every overhang"], answer: 1, why: "A brim widens the first-layer footprint and can help keep corners down." },
     { prompt: "A corner starts lifting during the first layer. What can you try at the next attempt?", choices: ["Turn the bed knobs while it’s moving", "Pull the part off while it’s printing", "Clean and reseat the plate, or put a broader face down and re-slice"], answer: 2, why: "You can improve the footprint and remove oil without changing machine calibration." },
-    { prompt: "What should you check before taking a finished print off?", choices: ["The printer has stopped moving and the plate has cooled", "The nozzle is still at printing temperature", "The media is still being read"], answer: 0, why: "Let the printer stop and the plate cool. If it won’t release using the approved method, ask staff." }
+    { prompt: "What should you check before taking a finished print off?", choices: ["The printer has stopped moving and the plate has cooled", "The nozzle is still at printing temperature", "The media is still being read"], answer: 0, why: "When the flexible sheet is cool, lift it by the edges and gently flex it to pop the print off." },
+    { prompt: "Where does filament go first on the KE and S1?", choices: ["Into the nozzle from underneath", "Through the runout sensor, then into the print head", "Around the side of the sensor"], answer: 1, why: "Thread the sensor first so it can detect when the filament runs out." },
+    { prompt: "What should you try before adding supports under the arch?", choices: ["Lay a broad face on the plate and re-slice", "Turn a bed-leveling knob", "Set the infill to 100%"], answer: 0, why: "Changing how the part sits can remove the feature that would otherwise print in midair." },
+    { prompt: "How can one nozzle print raised letters in a second colour?", choices: ["Change one of the bed knobs", "Put both filaments in the feeder together", "Pause at the first letters-only layer and swap filament"], answer: 2, why: "Use a tested pause method, then feed the new colour, purge, and resume." }
   ]
 };

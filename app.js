@@ -31,15 +31,22 @@ function showPrinter(key) {
         <p class="note"><strong>File missing?</strong> Check for a real .gcode file with a short, simple name at the top level of the drive or card. Try a lab-approved spare before asking staff about formatting.</p>
         <a class="text-link" href="#slicers">Slice for this printer</a>
         <span aria-hidden="true"> · </span>
+        <a class="text-link" href="#filament">Load filament</a>
+        <span aria-hidden="true"> · </span>
         <a class="text-link" href="${printer.source}">Creality documentation</a>
       </div>
-      <figure class="media-figure">
+      <div class="printer-hardware"><figure class="media-figure">
         <canvas id="media-diagram" aria-hidden="true"></canvas>
-        <figcaption><strong>${printer.media}</strong>${printer.orientation}</figcaption>
-      </figure>
+        <figcaption><strong>${printer.media}</strong>${printer.orientation}
+          ${key !== "ke" ? `<div class="media-alert"><span class="media-alert-icon" aria-hidden="true">!</span><div><strong>The card slot skips arm day.</strong><p>If it resists, stop. Recheck the slot markings and card orientation before trying again.</p></div></div>` : ""}
+        </figcaption>
+      </figure><div id="printer-controls" class="screen-practice"></div></div>
     </div>`;
   mediaView = PrintArt.media(byId("media-diagram"),key);
+  PrinterControls.mount(byId("printer-controls"),key);
   showProfileNote();
+  workshop.showPrinter(key);
+  byId("workspace-printer").textContent = printer.name;
 }
 
 let activeSlicer = "cura";
@@ -61,6 +68,13 @@ function showSlicerStep(index) {
   byId("step-menu").textContent = menu;
   byId("step-description").textContent = description;
   byId("sample-download").hidden = index !== 1;
+  const workspace = byId("slicer-workspace");
+  workspace.dataset.step = index;
+  workspace.querySelector(".workspace-prepare").classList.toggle("current",index < 4);
+  workspace.querySelector(".workspace-preview").classList.toggle("current",index >= 4);
+  workspace.querySelector(".workspace-layer").hidden = index < 4;
+  workspace.querySelector(".workspace-action").textContent = index >= 4
+    ? (activeSlicer === "cura" ? "Save to Disk" : "Export G-code") : (activeSlicer === "cura" ? "Slice" : "Slice plate");
   slicerView();
   byId("slicer-next").textContent = index === steps.length - 1 ? "Start again" : "Next step";
 }
@@ -71,6 +85,7 @@ function showSlicer(key, focus = false) {
   const selected = slicerTabs.find(tab => tab.dataset.slicer === key);
   activeSlicer = key;
   const slicer = slicers[key];
+  const cura = key === "cura";
   selectButton(slicerTabs, selected, "aria-selected");
   slicerTabs.forEach(tab => { tab.tabIndex = tab === selected ? 0 : -1; });
   slicerPanel.setAttribute("aria-labelledby", selected.id);
@@ -79,7 +94,16 @@ function showSlicer(key, focus = false) {
       ${slicer.steps.map(([title], index) => `<button type="button" class="step-button" data-step="${index}" aria-pressed="false" aria-controls="step-detail"><span aria-hidden="true">${index+1}</span>${title}</button>`).join("")}
     </div>
     <div id="step-detail" class="step-detail">
-      <canvas id="step-visual" class="step-visual" aria-hidden="true"></canvas>
+      <div id="slicer-workspace" class="slicer-workspace layout-${key}" aria-hidden="true">
+        <div class="workspace-top"><span class="workspace-open">＋ ${cura ? "Open file" : "Add model"}</span><div class="workspace-tabs"><span class="workspace-prepare">Prepare</span><span class="workspace-preview">Preview</span><span>${cura ? "Monitor" : "Device"}</span></div>${cura ? "" : '<span class="workspace-action"></span>'}</div>
+        <div class="workspace-profiles">
+          <div class="workspace-printer"><small>Printer</small><strong id="workspace-printer">${printers[printerSelect.value].name}</strong></div>
+          <div><small>${cura ? "Material" : "Filament"}</small><strong>PLA</strong></div>
+          <div class="workspace-process"><small>${cura ? "Print settings" : "Process"}</small><strong>0.20 mm Standard</strong><span>Quality · ${cura ? "Infill" : "Strength"} · Support</span></div>
+        </div>
+        <div class="workspace-plate"><span class="workspace-tools">Rotate · Scale</span><canvas id="step-visual" class="step-visual"></canvas><span class="workspace-layer" hidden>Layers</span></div>
+        ${cura ? '<div class="workspace-footer"><span class="workspace-action"></span></div>' : ""}
+      </div>
       <div class="step-detail-body">
         <h3 id="step-title"></h3>
         <p id="step-menu" class="step-menu"></p>
@@ -89,9 +113,10 @@ function showSlicer(key, focus = false) {
         <a class="text-link slicer-source" href="${slicer.source}">Slicer documentation</a>
       </div>
     </div>`;
-  slicerView = PrintArt.slicer(byId("step-visual"), () => activeStep);
+  slicerView = PrintArt.previewArch(byId("step-visual"), () => ({flat:activeStep === 1,progress:activeStep === 4 ? .62 : 1}));
   showSlicerStep(0);
   showProfileNote();
+  workshop.showSlicer(key);
   if (focus) selected.focus();
 }
 
@@ -115,6 +140,7 @@ slicerPanel.addEventListener("click", event => {
   if (button) showSlicerStep(Number(button.dataset.step));
 });
 
+const workshop = PrintWorkshop.mount({printers, onPrinterChange:showPrinter});
 showSlicer("cura");
 showPrinter("ke");
 

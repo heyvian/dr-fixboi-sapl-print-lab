@@ -133,6 +133,7 @@ const PrintArt = (() => {
 
     const full = flat ? 42 : 61;
     const height = full * progress;
+    const secondColour = z => settings.swapAt !== undefined && z / full >= settings.swapAt;
     const scale = Math.min(w / 128, h / 105) * (settings.hero ? 1.06 : 1);
     const c = Math.cos(angle), s = Math.sin(angle);
     const vertical = Math.cos(pitch), floor = Math.sin(pitch);
@@ -170,8 +171,15 @@ const PrintArt = (() => {
     }
 
     const bands = Math.min(54, Math.ceil(count * progress * .40));
-    for (let index = 0; index < bands; index++) {
-      const low = height * index / bands, high = height * (index+1) / bands;
+    const boundaries = Array.from({length:bands+1}, (_,i) => height * i / bands);
+    if (settings.swapAt > 0 && settings.swapAt < progress) {
+      boundaries.push(full * settings.swapAt);
+      boundaries.sort((a,b) => a-b);
+    }
+    for (let index = 0; index < boundaries.length-1; index++) {
+      const low = boundaries[index], high = boundaries[index+1];
+      if (high - low < .0001) continue;
+      const changed = secondColour((low+high)/2);
       // The cutout changes within and between bands. Sample just inside both edges.
       const mid = slices((low+high)/2,flat);
       const lower = slices(low + (high-low)*.02,flat);
@@ -187,10 +195,11 @@ const PrintArt = (() => {
           const normalLength = Math.hypot(dx,dy) || 1;
           const brightness = clamp((dy * .7 - dx * .48) / normalLength,-1,1);
           const tone = 63 + brightness * 13 + (index % 3) * 1.2;
-          add([[...bottom[edge],low],[...bottom[next],low],[...top[next],high],[...top[edge],high]], `hsl(325 77% ${tone}%)`, `hsl(324 63% ${tone-10}%)`, .47);
+          const hue = changed ? 150 : 325;
+          add([[...bottom[edge],low],[...bottom[next],low],[...top[next],high],[...top[edge],high]], `hsl(${hue} 77% ${tone}%)`, `hsl(${hue} 63% ${tone-10}%)`, .47);
         });
-        if (index === bands - 1 || merging) {
-          add(atZ(top,high), "#ffadd6", "#ffcae5", .7);
+        if (index === boundaries.length - 2 || merging) {
+          add(atZ(top,high), changed ? "#aef9d3" : "#ffadd6", changed ? "#c8ffe3" : "#ffcae5", .7);
         }
       });
     }
@@ -198,19 +207,20 @@ const PrintArt = (() => {
     faces.sort((a,b) => a.average - b.average);
     for (const face of faces) path(ctx, face.points.map(project), face.fill,face.line,face.width);
     if (progress >= .999) {
-      for (const top of slices(full,flat)) path(ctx, atZ(top,full).map(project), null, "#ffcee6", .88);
+      for (const top of slices(full,flat)) path(ctx, atZ(top,full).map(project), null, secondColour(full) ? "#c8ffe3" : "#ffcee6", .88);
     }
   }
 
-  function interactiveArch(canvas, rotateButton, getSettings) {
-    let angle = -.39, pitch = .57;
-    const draw = canvasView(canvas,(ctx,w,h) => perspective(ctx,w,h,{ ...getSettings(),angle,pitch }));
+  function orbitView(canvas, rotateButton, render, options = {}) {
+    const { yaw = -.39, elevation = .57, resetButton, canDrag = () => true } = options;
+    let angle = yaw, pitch = elevation;
+    const draw = canvasView(canvas,(ctx,w,h) => render(ctx,w,h,angle,pitch));
     let pointer = null;
     function endDrag(event) {
       if (pointer?.id === event.pointerId) pointer = null;
     }
     canvas.addEventListener("pointerdown",event => {
-      if (getSettings().view === "layer" || event.button !== 0) return;
+      if (!canDrag() || event.button !== 0) return;
       pointer = { id:event.pointerId,x:event.clientX,y:event.clientY };
       canvas.setPointerCapture(event.pointerId);
     });
@@ -226,7 +236,20 @@ const PrintArt = (() => {
     canvas.addEventListener("pointercancel",endDrag);
     canvas.addEventListener("lostpointercapture",endDrag);
     rotateButton.addEventListener("click",() => { angle += Math.PI / 4; draw(); });
+    resetButton?.addEventListener("click", () => { angle = yaw; pitch = elevation; draw(); });
     return draw;
+  }
+
+  function interactiveArch(canvas, rotateButton, getSettings) {
+    return orbitView(canvas, rotateButton, (ctx,w,h,angle,pitch) => {
+      perspective(ctx,w,h,{...getSettings(),angle,pitch});
+    }, { canDrag:() => getSettings().view !== "layer" });
+  }
+
+  function previewArch(canvas, getSettings) {
+    return canvasView(canvas,(ctx,w,h) => {
+      perspective(ctx,w,h,{angle:-.39,pitch:.62,progress:1,count:120,...getSettings()});
+    });
   }
 
   function printer(canvas, model) {
@@ -342,48 +365,5 @@ const PrintArt = (() => {
     });
   }
 
-  function slicer(canvas, getStep) {
-    return canvasView(canvas,(ctx,w,h) => {
-      const step = getStep();
-      gridBackground(ctx,w,h);
-      const factor = Math.min(w/275,h/148);
-      ctx.translate((w-275*factor)/2,(h-148*factor)/2);
-      ctx.scale(factor,factor);
-      const center = 137, ink = "#f7e9ff", green = "#e5fa83";
-      if (step === 0 || step === 2) {
-        const values = step === 0 ? ["PRINTER","Exact model","NOZZLE","Match the installed size"] : ["MATERIAL","Match the spool","PROCESS","Standard starting preset"];
-        for(let row=0;row<2;row++){
-          const y=16+row*60;
-          label(ctx,values[row*2],39,y+11,"#d8bde7");
-          path(ctx,box(37,237,y+17,y+48),"#503561","#9b74b4");
-          label(ctx,values[row*2+1],48,y+37,ink,13);
-          path(ctx,[[220,y+29],[224,y+33],[228,y+29]],null,green,1.5,false);
-        }
-      } else if (step === 1 || step === 3 || step === 4) {
-        const p=([x,y])=>[center+x-y*.53,91+y*.35];
-        path(ctx,box(-74,74,-53,53).map(p),"#382448","#9a77b0");
-        for(let i=-48;i<=48;i+=12) path(ctx,[p([-74,i]),p([74,i])],null,"#6b4c7c",1,false);
-        for(let i=-60;i<=60;i+=12) path(ctx,[p([i,-53]),p([i,53])],null,"#6b4c7c",1,false);
-        if (step === 1) {
-          const ps=([x,y])=>[center+x-y*.53,64+y*.35];
-          path(ctx,box(-34,34,-25,25).map(ps),"#fa90c3","#ffd9ef");
-          path(ctx,[[90,73],[158,73],[158,90],[90,90]],"#b94b84","#f8acd0");
-          label(ctx,"CHECK SIZE + FLAT FACE",59,23,ink);
-        } else {
-          for(let row=0;row<9;row++) {
-            const y=51+row*4;
-            path(ctx,[[104,y],[167,y],[174,y-3]],null,row%2 ? "#ee85bc" : "#a95598",2.5,false);
-          }
-          path(ctx,[[95,88],[176,88],[184,83]],null,green,1.8,false);
-          label(ctx,step === 3 ? "CHECK FIRST LAYER" : "SCRUB FROM BOTTOM TO TOP",step===3?77:49,23,ink);
-        }
-      } else {
-        path(ctx,[[102,22],[155,22],[177,44],[177,126],[102,126]],"#f6e6fc","#fb98ca",2);
-        path(ctx,[[155,22],[155,44],[177,44]],null,"#9b62ad",1.5,false);
-        label(ctx,".GCODE",111,82,"#4e2c5e",13);
-      }
-    });
-  }
-
-  return { interactiveArch, printer, media, sampleLayer, slicer };
+  return { interactiveArch, previewArch, orbitView, gridBackground, path, label, printer, media, sampleLayer };
 })();
