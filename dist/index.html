@@ -235,15 +235,15 @@
       <div class="printer-grid" id="printer-options" aria-label="Choose a printer">
         <button class="printer-card" type="button" data-printer="ke" aria-pressed="true" aria-controls="printer-guide">
           <span class="printer-art art-ke"><canvas data-printer-art="ke" aria-hidden="true"></canvas><span class="chip">USB DRIVE</span><span class="preferred">FIRST CHOICE</span></span>
-          <span class="printer-card-label"><strong>Ender-3 V3 KE</strong><span>Touchscreen</span><span class="card-indicator" aria-hidden="true">+</span></span>
+          <span class="printer-card-label"><strong>Ender-3 V3 KE</strong><span>Touchscreen</span><span class="card-volume">Build volume <b></b></span><span class="card-indicator" aria-hidden="true">+</span></span>
         </button>
         <button class="printer-card" type="button" data-printer="s1" aria-pressed="false" aria-controls="printer-guide">
           <span class="printer-art art-s1"><canvas data-printer-art="s1" aria-hidden="true"></canvas><span class="chip">FULL-SIZE SD</span></span>
-          <span class="printer-card-label"><strong>Ender-3 S1</strong><span>Color screen + knob</span><span class="card-indicator" aria-hidden="true">+</span></span>
+          <span class="printer-card-label"><strong>Ender-3 S1</strong><span>Color screen + knob</span><span class="card-volume">Build volume <b></b></span><span class="card-indicator" aria-hidden="true">+</span></span>
         </button>
         <button class="printer-card" type="button" data-printer="e5" aria-pressed="false" aria-controls="printer-guide">
           <span class="printer-art art-e5"><canvas data-printer-art="e5" aria-hidden="true"></canvas><span class="chip">MICROSD / TF</span></span>
-          <span class="printer-card-label"><strong>Ender-5 Pro</strong><span>Blue LCD + knob</span><span class="card-indicator" aria-hidden="true">+</span></span>
+          <span class="printer-card-label"><strong>Ender-5 Pro</strong><span>Blue LCD + knob</span><span class="card-volume">Build volume <b></b></span><span class="card-indicator" aria-hidden="true">+</span></span>
         </button>
       </div>
       <article id="printer-guide" class="window printer-guide" aria-labelledby="printer-guide-title"></article>
@@ -391,7 +391,14 @@
           </div>
         </div>
       </div>
-      <aside class="staff-note pause-warning"><span class="media-alert-icon" aria-hidden="true">!</span><div><strong>A paused job waits for you.</strong> After the colour-change pause, the job needs you to swap filament and press Resume. Some firmware cools down or cancels after a long wait. Set an alarm for the estimated layer time and check back regularly. Don’t leave the whole queue waiting for your dramatic return.</div></aside>
+      <aside class="pause-warning" aria-labelledby="pause-warning-title">
+        <span class="pause-alarm" aria-hidden="true">⏰</span>
+        <div>
+          <h4 id="pause-warning-title">Set an alarm. Come back and press Resume.</h4>
+          <p><strong>Your print won’t finish on its own.</strong> Set an alarm for the estimated colour-change time and check back regularly. When it pauses, swap the filament, clear the purge strand, and press Resume. Some printers cool down or cancel after a long wait.</p>
+          <p class="pause-joke">The whole print queue is waiting for your dramatic return.</p>
+        </div>
+      </aside>
       <div class="advanced-notes">
         <details><summary>Where to put a pause</summary>
           <dl class="pause-list">
