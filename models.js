@@ -43,38 +43,16 @@ const PrintArt = (() => {
     return draw;
   }
 
-  function archGap(z) {
-    if (z > 46) return 0;
-    if (z <= 23) return 23;
-    return 23 * Math.sqrt(Math.max(0, 1 - ((z - 23) / 23) ** 2));
-  }
-
-  function uprightSlice(z) {
-    const edge = 42 - Math.max(0, z - 51) * 0.65;
-    const gap = archGap(z);
-    return gap > .4 ? [box(-edge,-gap,-21,21), box(gap,edge,-21,21)] : [box(-edge,edge,-21,21)];
-  }
-
-  function flatSlice() {
-    const shape = [[23,-30],[42,-30],[42,21],[35.5,30],[-35.5,30],[-42,21],[-42,-30],[-23,-30],[-23,-7]];
-    for (let i = 1; i <= 24; i++) {
-      const angle = Math.PI - i * Math.PI / 24;
-      shape.push([23 * Math.cos(angle), -7 + 23 * Math.sin(angle)]);
-    }
-    return [shape];
-  }
-
   const heights = {
-    arch:{upright:[61,24],flat:[42,16.5],inverted:[61,24]},
-    spacer:{upright:[52,24],flat:[62,28.6],inverted:[52,24],split:[26,12]}
+    upright:52, flat:62, inverted:52, split:26
   };
-  const sampleHeight = (example,layout) => heights[example][layout][1];
-  const needsSupports = (example,layout) => example==="spacer" ? layout!=="split" : layout==="upright";
+  const sampleHeight = layout => heights[layout]*24/52;
+  const needsSupports = layout => layout!=="split";
   const isSkinLayer = (layer,count) => layer<=3 || layer>count-3;
 
   function circle(x,radius) {
-    return Array.from({length:32},(_,i)=>{
-      const angle=i*2*Math.PI/32;
+    return Array.from({length:48},(_,i)=>{
+      const angle=i*2*Math.PI/48;
       return [x+radius*Math.cos(angle),radius*Math.sin(angle)];
     });
   }
@@ -84,27 +62,16 @@ const PrintArt = (() => {
     if (layout!=="flat") return [circle(0,z<8 || z>=44 ? 31 : 13)];
     const distance=z-31;
     const rim=Math.max(.42,Math.sqrt(Math.max(0,31**2-distance**2)));
-    if (Math.abs(distance)>=13) return [box(-30,-21,-rim,rim),box(21,30,-rim,rim)];
+    if (Math.abs(distance)>=13) return [box(-26,-18,-rim,rim),box(18,26,-rim,rim)];
     const core=Math.sqrt(13**2-distance**2);
-    return [[[-30,-rim],[-21,-rim],[-21,-core],[21,-core],[21,-rim],[30,-rim],
-      [30,rim],[21,rim],[21,core],[-21,core],[-21,rim],[-30,rim]]];
+    return [[[-26,-rim],[-18,-rim],[-18,-core],[18,-core],[18,-rim],[26,-rim],
+      [26,rim],[18,rim],[18,core],[-18,core],[-18,rim],[-26,rim]]];
   }
 
-  function slices(z,example,layout) {
-    if (example==="spacer") return spacerSlice(z,layout);
-    if (layout==="inverted") return uprightSlice(61-z);
-    return layout==="flat" ? flatSlice() : uprightSlice(z);
-  }
-
-  function brimFootprint(example,layout) {
-    if (example==="spacer") {
-      if (layout==="split") return [-37,37].map(x=>circle(x,33));
-      if (layout==="flat") return [box(-33,-18,-5,5),box(18,33,-5,5)];
-      return [circle(0,33)];
-    }
-    if (layout==="upright") return [box(-47,-18,-26,26),box(18,47,-26,26)];
-    if (layout==="inverted") return [box(-41,41,-26,26)];
-    return [box(-47,47,-34,34)];
+  function brimFootprint(layout) {
+    if (layout==="split") return [-37,37].map(x=>circle(x,33));
+    if (layout==="flat") return [box(-29,-15,-5,5),box(15,29,-5,5)];
+    return [circle(0,33)];
   }
 
   function gridBackground(ctx,w,h) {
@@ -137,8 +104,12 @@ const PrintArt = (() => {
     path(ctx,outside,skin ? "#ab5488" : "#493044","#df80b1",.68);
     ctx.save();
     ctx.clip();
-    if (skin || settings.infill>0) {
-      const inner=inset(shape,settings.walls*1.22+.45);
+    const xs=shape.map(point=>point[0]), ys=shape.map(point=>point[1]);
+    const size=Math.min(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys));
+    const perimeterPitch=Math.min(1.22,size/(settings.walls*2+2));
+    if ((skin || settings.infill>0) && size>settings.walls*perimeterPitch*2+1) {
+      ctx.save();
+      const inner=inset(shape,settings.walls*perimeterPitch+.45);
       path(ctx,projectAt(inner));
       ctx.clip();
       const pitch=skin ? 1.5 : 15-settings.infill*.237;
@@ -147,27 +118,31 @@ const PrintArt = (() => {
         const line=[[-105,-105*sign+shift],[105,105*sign+shift]];
         path(ctx,projectAt(line),null,skin ? "#ffbedf" : palette.fill,Math.max(.7,scale*.35),false);
       }
+      ctx.restore();
+    }
+    for (let wall=0;wall<settings.walls;wall++) {
+      path(ctx,projectAt(inset(shape,(wall+.45)*perimeterPitch)),null,palette.wall,Math.max(1.05,scale*.48));
     }
     ctx.restore();
-    for (let wall=0;wall<settings.walls;wall++) {
-      path(ctx,projectAt(inset(shape,(wall+.45)*1.22)),null,palette.wall,Math.max(1.05,scale*.48));
-    }
   }
 
   function perspective(ctx,w,h, settings) {
-    const {brim,supports,progress,count,angle,pitch,example="arch"} = settings;
-    const layout=settings.layout || (settings.flat ? "flat" : "upright");
+    const {brim,supports,progress,count,angle,pitch,layout="upright"} = settings;
     gridBackground(ctx,w,h);
-    const full = heights[example][layout][0];
+    const full = heights[layout];
     const height = full * progress;
     const secondColour = z => settings.swapAt !== undefined && z / full >= settings.swapAt;
     const extent = layout === "split" ? 80 : 56;
-    const scale = Math.min(w / (extent*2+16),h / 105) * (settings.hero ? 1.06 : 1);
     const c = Math.cos(angle), s = Math.sin(angle);
     const vertical = Math.cos(pitch), floor = Math.sin(pitch);
-    const project = ([x,y,z]) => [w / 2 + scale * (x*c - y*s), h*(layout==="split" ? .60 : .68) + scale * ((x*s + y*c)*floor - z*vertical)];
-    const depth = ([x,y,z]) => (x*s + y*c)*vertical + z*floor;
     const plane = box(-extent,extent,-43,43);
+    const bounds=[...atZ(plane,-1.5),...atZ(box(layout==="split" ? -68 : -31,layout==="split" ? 68 : 31,-31,31),full)];
+    const xs=bounds.map(([x,y])=>x*c-y*s);
+    const ys=bounds.map(([x,y,z])=>(x*s+y*c)*floor-z*vertical);
+    const left=Math.min(...xs), right=Math.max(...xs), bottom=Math.max(...ys), top=Math.min(...ys);
+    const scale=Math.min((w-22)/(right-left),(h-22)/(bottom-top));
+    const project = ([x,y,z]) => [w/2 + scale*(x*c-y*s-(left+right)/2), h/2 + scale*((x*s+y*c)*floor-z*vertical-(top+bottom)/2)];
+    const depth = ([x,y,z]) => (x*s + y*c)*vertical + z*floor;
     path(ctx, atZ(plane,-1.5).map(project), "#27172f", "#9c73b3", 1);
     for (let x=-extent; x<=extent; x+=8) path(ctx, [[x,-43,-1.46],[x,43,-1.46]].map(project), null, "#674777", .74, false);
     for (let y=-43; y<=43; y+=8) path(ctx, [[-extent,y,-1.46],[extent,y,-1.46]].map(project), null, "#674777", .74, false);
@@ -175,13 +150,13 @@ const PrintArt = (() => {
     path(ctx, [[-extent,-43,-1.1],[-extent,43,-1.1]].map(project), null, "#cadd8c", 1.1, false);
 
     if (brim) {
-      for (const ring of brimFootprint(example,layout)) path(ctx, atZ(ring,0).map(project), "#bfd92645", palette.brim, 1.2);
+      for (const ring of brimFootprint(layout)) path(ctx, atZ(ring,0).map(project), "#bfd92645", palette.brim, 1.2);
     }
 
     const faces = [];
-    function add(points, fill, line, width, toolpaths=false) {
+    function add(points, fill, line, width) {
       const average = points.reduce((sum,point) => sum + depth(point),0) / points.length;
-      faces.push({points,fill,line,width,average,toolpaths});
+      faces.push({points,fill,line,width,average});
     }
 
     function pillar(x,y,start,end) {
@@ -194,12 +169,8 @@ const PrintArt = (() => {
       });
     }
 
-    if (supports && needsSupports(example,layout)) {
-      if (example==="arch") {
-        for(let x=-20;x<=20;x+=5) for(const y of [-16,-5,6,16]) {
-          pillar(x,y,0,23+Math.sqrt(23**2-x**2));
-        }
-      } else if (layout==="flat") {
+    if (supports && needsSupports(layout)) {
+      if (layout==="flat") {
         for(let x=-18;x<=18;x+=6) for(const y of [-8,0,8]) {
           pillar(x,y,0,31-Math.sqrt(13**2-y**2));
         }
@@ -211,24 +182,30 @@ const PrintArt = (() => {
       }
     }
 
-    const bands = Math.min(54, Math.ceil(count * progress * .40));
-    const boundaries = Array.from({length:bands+1}, (_,i) => height * i / bands);
-    if (settings.swapAt > 0 && settings.swapAt < progress) {
-      boundaries.push(full * settings.swapAt);
-      boundaries.sort((a,b) => a-b);
+    const bands = Math.max(1,Math.min(50, Math.ceil(count * progress * .40)));
+    const breakpoints = [...(layout==="flat" ? [18,44] : layout==="split" ? [8] : [8,44]),full*settings.swapAt];
+    const boundaries = [...Array.from({length:bands+1}, (_,i) => height * i / bands),
+      ...breakpoints.filter(z=>z>0 && z<height)].sort((a,b) => a-b);
+    if (layout!=="flat" && height>8) {
+      for (const center of layout==="split" ? [-37,37] : [0]) {
+        const outer=circle(center,31), inner=circle(center,13);
+        outer.forEach((point,i)=>{
+          const next=(i+1)%outer.length;
+          add(atZ([point,outer[next],inner[next],inner[i]],8),secondColour(7.99) ? "#94eec4" : "#ef93c6");
+        });
+      }
     }
     for (let index = 0; index < boundaries.length-1; index++) {
       const low = boundaries[index], high = boundaries[index+1];
       if (high - low < .0001) continue;
       const changed = secondColour((low+high)/2);
       // The cutout changes within and between bands. Sample just inside both edges.
-      const mid = slices((low+high)/2,example,layout);
-      const lower = slices(low + (high-low)*.02,example,layout);
-      const upper = slices(high - (high-low)*.02,example,layout);
-      const merging=lower.length!==upper.length || lower.some((shape,i)=>shape.length!==upper[i].length);
+      const mid = spacerSlice((low+high)/2,layout);
+      const lower = spacerSlice(low + (high-low)*.02,layout);
+      const upper = spacerSlice(high - (high-low)*.02,layout);
       mid.forEach((shape, part) => {
-        const bottom = merging ? shape : lower[part];
-        const top = merging ? shape : upper[part];
+        const bottom = lower[part];
+        const top = upper[part];
         shape.forEach((point, edge) => {
           const next = (edge+1) % shape.length;
           const dx = shape[next][0] - point[0], dy = shape[next][1] - point[1];
@@ -239,19 +216,17 @@ const PrintArt = (() => {
           const hue = changed ? 150 : 325;
           add([[...bottom[edge],low],[...bottom[next],low],[...top[next],high],[...top[edge],high]], `hsl(${hue} 77% ${tone}%)`, settings.prepare ? null : `hsl(${hue} 63% ${tone-10}%)`, .47);
         });
-        if (index === boundaries.length - 2 || merging) {
-          add(atZ(top,high), changed ? "#aef9d3" : "#ffadd6", changed ? "#c8ffe3" : "#ffcae5", .7, settings.toolpaths && index===boundaries.length-2);
-        }
       });
     }
 
     faces.sort((a,b) => a.average - b.average);
-    for (const face of faces) {
-      if(face.toolpaths) drawToolpaths(ctx,face.points,project,scale,settings);
-      else path(ctx,face.points.map(project),face.fill,face.line,face.width);
-    }
-    if (progress >= .999 && !settings.toolpaths) {
-      for (const top of slices(full,example,layout)) path(ctx, atZ(top,full).map(project), null, secondColour(full) ? "#c8ffe3" : "#ffcee6", .88);
+    for (const face of faces) path(ctx,face.points.map(project),face.fill,face.line,face.width);
+    const capHeight=height-.00001;
+    const changed=secondColour(capHeight);
+    for (const shape of spacerSlice(capHeight,layout)) {
+      const top=atZ(shape,height);
+      if (settings.toolpaths) drawToolpaths(ctx,top,project,scale,settings);
+      else path(ctx,top.map(project),changed ? "#aef9d3" : "#ffadd6",changed ? "#c8ffe3" : "#ffcae5",.7);
     }
   }
 
@@ -285,13 +260,13 @@ const PrintArt = (() => {
     return draw;
   }
 
-  function interactiveArch(canvas, rotateButton, getSettings) {
+  function interactiveSpacer(canvas, rotateButton, getSettings) {
     return orbitView(canvas, rotateButton, (ctx,w,h,angle,pitch) => {
       perspective(ctx,w,h,{...getSettings(),angle,pitch});
     });
   }
 
-  function previewArch(canvas, getSettings) {
+  function previewSpacer(canvas, getSettings) {
     return canvasView(canvas,(ctx,w,h) => {
       perspective(ctx,w,h,{angle:-.39,pitch:.62,progress:1,count:120,...getSettings()});
     });
@@ -534,5 +509,5 @@ const PrintArt = (() => {
     });
   }
 
-  return { sampleHeight, needsSupports, isSkinLayer, interactiveArch, previewArch, orbitView, canvasView, gridBackground, path, label, media, sampleLayer, settingIcon, strength, feedDiagram };
+  return { sampleHeight, needsSupports, isSkinLayer, interactiveSpacer, previewSpacer, orbitView, canvasView, gridBackground, path, label, media, sampleLayer, settingIcon, strength, feedDiagram };
 })();

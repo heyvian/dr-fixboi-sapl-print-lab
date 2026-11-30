@@ -17,7 +17,7 @@ const PrinterControls = (() => {
         files:["Files","The practice G-code is on the USB drive.",[]],
         usb:["Files","Tap the file name to open its details.",[]],
         history:["Files","Already printed files appear here. Open USB drive for a new file.",[]],
-        details:["File details","arch-ke.gcode · Confirm the file and check the plate is clear.",[["Print","printing"],["Back","usb"]]]
+        details:["File details","spacer-ke.gcode · Confirm the file and check the plate is clear.",[["Print","printing"],["Back","usb"]]]
       },
       heat:{
         home:["Home","Open Prepare from the touchscreen.",[["Prepare","prepare"]]],
@@ -28,8 +28,8 @@ const PrinterControls = (() => {
     s1:{
       print:{
         home:["Ready","Turn the knob to Print, then press it.",[["Print","files"],["Prepare","heat"],["Control","staff"],["Level","staff"]]],
-        files:["Print","Turn to the G-code file and press the knob.",[["Back","home"],["arch-s1.gcode","confirm"]]],
-        confirm:["Print this file?","arch-s1.gcode · If your firmware shows a prompt, use the knob to confirm.",[["Confirm","printing"],["Cancel","files"]]],
+        files:["Print","Turn to the G-code file and press the knob.",[["Back","home"],["spacer-s1.gcode","confirm"]]],
+        confirm:["Print this file?","spacer-s1.gcode · If your firmware shows a prompt, use the knob to confirm.",[["Confirm","printing"],["Cancel","files"]]],
         heat:["Prepare","Choose Preheat practice above to rehearse loading.",[["Back","home"]]]
       },
       heat:{
@@ -42,7 +42,7 @@ const PrinterControls = (() => {
       print:{
         home:["Info screen","Press the knob to open the main menu.",[["Open main menu","menu"]]],
         menu:["Main","Turn to Print from TF and press the knob.",[["Info screen","home"],["Prepare","heat"],["Control","staff"],["Print from TF","files"]]],
-        files:["Print from TF","Turn to the file and press to select it. Some firmware says Print from SD.",[["Main","menu"],["Refresh","files"],["arch-e5.gcode","printing"]]],
+        files:["Print from TF","Turn to the file and press to select it. Some firmware says Print from SD.",[["Main","menu"],["Refresh","files"],["spacer-e5.gcode","printing"]]],
         heat:["Prepare","Choose Preheat practice above to rehearse loading.",[["Back","menu"]]]
       },
       heat:{
@@ -85,7 +85,7 @@ const PrinterControls = (() => {
       if (touch && ["files","usb","history"].includes(page)) {
         const tabs = [["Local","files"],["USB drive","usb"],["History","history"]];
         const tabBar = tabs.map(([label,target]) => `<button type="button" data-screen-target="${target}" aria-current="${page === target}">${label}</button>`).join("");
-        const job = page === "usb" ? '<button type="button" data-screen-target="details">◇ &nbsp; arch-ke.gcode</button>' : "";
+        const job = page === "usb" ? '<button type="button" data-screen-target="details">◇ &nbsp; spacer-ke.gcode</button>' : "";
         entries.innerHTML = `<div class="screen-tabs" role="group" aria-label="File location">${tabBar}</div>${job}`;
       } else if (touch) {
         entries.innerHTML = readings + options.map(([name,target]) => `<button type="button" data-screen-target="${target}">${name}</button>`).join("");

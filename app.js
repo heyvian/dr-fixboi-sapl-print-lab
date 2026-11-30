@@ -111,12 +111,12 @@ function showSlicer(key, focus = false) {
         <h3 id="step-title"></h3>
         <p id="step-menu" class="step-menu"></p>
         <p id="step-description"></p>
-        <p id="sample-download" hidden><a class="text-link" href="practice-arch.stl" download>Download the practice arch STL</a> <span aria-hidden="true">·</span> <a class="text-link" href="#file-formats">Compare file formats</a></p>
+        <p id="sample-download" hidden><a class="text-link" href="practice-spacer.stl" download>Download the practice spacer STL</a> <span aria-hidden="true">·</span> <a class="text-link" href="#file-formats">Compare file formats</a></p>
         <button type="button" id="slicer-next" class="button lime">Next step</button>
         <div class="slicer-links"><a class="text-link" href="${slicer.download}">Download ${slicer.name}</a><a class="text-link" href="${slicer.source}">Slicer documentation</a></div>
       </div>
     </div>`;
-  slicerView = PrintArt.previewArch(byId("step-visual"), () => ({flat:activeStep === 1,progress:activeStep === 4 ? .62 : 1}));
+  slicerView = PrintArt.previewSpacer(byId("step-visual"), () => ({layout:activeStep === 1 ? "split" : "upright",progress:activeStep === 4 ? .62 : 1}));
   showSlicerStep(0);
   showProfileNote();
   workshop.showSlicer(key);
@@ -155,11 +155,9 @@ findAll(document, "[data-buyer-model]").forEach(canvas => {
   PrinterModels.attach(canvas,canvas.nextElementSibling,null,() => ({key:canvas.dataset.buyerModel}));
 });
 findAll(document, "[data-feed-art]").forEach(canvas => PrintArt.feedDiagram(canvas,canvas.dataset.feedArt));
-PrintArt.interactiveArch(byId("hero-model"), byId("hero-orbit"), () => ({
-  hero:true, flat:false, brim:false, supports:false, progress:1, count:120, view:"model"
-}));
+PrintArt.interactiveSpacer(byId("hero-model"), byId("hero-orbit"), () => ({progress:1,count:120}));
 
-const controlIds = ["height", "infill", "walls", "lab-example", "orient", "supports", "brim", "layer-scrub"];
+const controlIds = ["height", "infill", "walls", "orient", "supports", "brim", "layer-scrub"];
 const fields = Object.fromEntries(controlIds.map(id => [id, byId(id)]));
 let hasOpenedLabPreview=false;
 const labDemo = byId("lab-demo");
@@ -176,19 +174,19 @@ function setLabStage(stage) {
 }
 
 function getLabSettings() {
-  const layout = fields.orient.value, example=fields["lab-example"].value;
+  const layout = fields.orient.value;
   const heightMM = Number(fields.height.value) / 100;
-  const count = Math.ceil(PrintArt.sampleHeight(example,layout) / heightMM);
+  const count = Math.ceil(PrintArt.sampleHeight(layout) / heightMM);
   const preview = labDemo.dataset.stage === "preview";
   return {
-    example,layout,heightMM,count,prepare:!preview,toolpaths:preview,
+    layout,heightMM,count,prepare:!preview,toolpaths:preview,
     progress:preview ? Number(fields["layer-scrub"].value)/count : 1,
     brim:preview && fields.brim.checked,supports:preview && fields.supports.checked,
     infill:Number(fields.infill.value), walls:Number(fields.walls.value)
   };
 }
 
-const redrawLab = PrintArt.interactiveArch(byId("lab-model"), byId("lab-orbit"), getLabSettings);
+const redrawLab = PrintArt.interactiveSpacer(byId("lab-model"), byId("lab-orbit"), getLabSettings);
 
 function showLab() {
   const settings = getLabSettings();
@@ -199,30 +197,20 @@ function showLab() {
   fields["layer-scrub"].setAttribute("aria-valuetext", "Layer " + layer + " of " + settings.count);
   fields.height.setAttribute("aria-valuetext", settings.heightMM.toFixed(2) + " millimeters");
   fields.infill.setAttribute("aria-valuetext", settings.infill + " percent");
-  const {layout,example,toolpaths,walls,infill,count}=settings;
-  const notes=example==="spacer"
-    ? {upright:"Spacer on a wide rim.",flat:"Spacer on its side.",inverted:"Spacer upside down.",split:"Two spacer halves with their wide rims down."}
-    : {upright:"Arch on two feet.",flat:"Arch on its broad face.",inverted:"Arch upside down with the crown on the plate."};
+  const {layout,toolpaths,walls,infill,count}=settings;
+  const notes={upright:"Spacer on a wide rim.",flat:"Spacer on its side.",inverted:"Spacer upside down.",split:"Two spacer halves with their wide rims down."};
   const skin=PrintArt.isSkinLayer(Number(layer),count);
   const sliceNote=toolpaths ? (skin ? "Solid skin covers the infill at this layer." : `${walls} ${walls===1 ? "wall" : "walls"}, ${infill}% infill.`) : "";
-  byId("lab-support-result").textContent=PrintWorkshop.supportResult(layout,fields.supports.checked,example);
-  byId("lab-orientation-tip").textContent=PrintWorkshop.orientationTips[example][layout];
+  byId("lab-support-result").textContent=PrintWorkshop.supportResult(layout,fields.supports.checked);
+  byId("lab-orientation-tip").textContent=PrintWorkshop.orientationTips[layout];
   byId("lab-model").setAttribute("aria-label", "Interactive slicer preview. " + notes[layout]);
   byId("lab-summary").textContent=[notes[layout],sliceNote,fields.brim.checked ? "Brim enabled." : ""].filter(Boolean).join(" ");
   redrawLab();
 }
 
-function updateLabLayoutOptions() {
-  const spacer=fields["lab-example"].value==="spacer";
-  fields.orient.querySelector('[value="flat"]').textContent=spacer ? "On its side" : "On its back";
-  fields.orient.querySelector('[value="split"]').disabled=!spacer;
-  if(!spacer && fields.orient.value==="split") fields.orient.value="upright";
-}
-
 const scrub = fields["layer-scrub"];
 let lastCount = Number(scrub.max);
 Object.values(fields).forEach(field => field.addEventListener("input", () => {
-  if(field===fields["lab-example"]) updateLabLayoutOptions();
   const {count,toolpaths}=getLabSettings();
   if (count !== lastCount) {
     const portion = Number(scrub.value) / lastCount;
@@ -241,9 +229,7 @@ byId("lab-reset").addEventListener("click", () => {
   fields.height.value = 20;
   fields.infill.value = 15;
   fields.walls.value = 2;
-  fields["lab-example"].value="arch";
   fields.orient.value = "upright";
-  updateLabLayoutOptions();
   fields.supports.checked = false;
   fields.brim.checked = false;
   lastCount = 120;
