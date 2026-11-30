@@ -44,7 +44,7 @@ const PrintArt = (() => {
   }
 
   const heights = {
-    upright:52, flat:62, inverted:52, split:26
+    upright:52, flat:62, split:26
   };
   const sampleHeight = layout => heights[layout]*24/52;
   const needsSupports = layout => layout!=="split";
@@ -126,6 +126,65 @@ const PrintArt = (() => {
     ctx.restore();
   }
 
+  let sideSurface, sideBuffer, sideDepth;
+
+  function surfaceColor(fill) {
+    if (fill.startsWith("#")) return [1,3,5].map(index=>parseInt(fill.slice(index,index+2),16));
+    const [hue,saturation,lightness]=fill.match(/[\d.]+/g).map(Number);
+    const light=lightness/100, chroma=(1-Math.abs(2*light-1))*saturation/100;
+    const secondary=chroma*(1-Math.abs(hue/60%2-1));
+    const base=light-chroma/2;
+    return (hue===150 ? [0,chroma,secondary] : [chroma,0,secondary]).map(value=>(value+base)*255);
+  }
+
+  function drawSideSurfaces(ctx,w,h,faces,project,depth) {
+    sideSurface ||= document.createElement("canvas");
+    const surface=sideSurface.getContext("2d");
+    const ratio=Math.min(1.45,window.devicePixelRatio || 1);
+    const width=Math.ceil(w*ratio),height=Math.ceil(h*ratio);
+    if (sideSurface.width!==width || sideSurface.height!==height || !sideBuffer) {
+      sideSurface.width=width;
+      sideSurface.height=height;
+      sideBuffer=surface.createImageData(width,height);
+      sideDepth=new Float32Array(width*height);
+    }
+    const pixels=sideBuffer.data;
+    pixels.fill(0);
+    sideDepth.fill(-Infinity);
+    for (const {points,fill} of faces) {
+      const vertices=points.map(point=>{
+        const [x,y]=project(point);
+        return [x*ratio,y*ratio,depth(point)];
+      });
+      const [red,green,blue]=surfaceColor(fill);
+      const [ax,ay,az]=vertices[0];
+      for (let i=1;i<vertices.length-1;i++) {
+        const [bx,by,bz]=vertices[i], [cx,cy,cz]=vertices[i+1];
+        const area=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);
+        if (Math.abs(area)<.0001) continue;
+        const x0=Math.max(0,Math.floor(Math.min(ax,bx,cx))), x1=Math.min(width-1,Math.ceil(Math.max(ax,bx,cx)));
+        const y0=Math.max(0,Math.floor(Math.min(ay,by,cy))), y1=Math.min(height-1,Math.ceil(Math.max(ay,by,cy)));
+        for (let y=y0;y<=y1;y++) for (let x=x0;x<=x1;x++) {
+          const dx=x+.5-cx,dy=y+.5-cy;
+          const u=((by-cy)*dx+(cx-bx)*dy)/area;
+          const v=((cy-ay)*dx+(ax-cx)*dy)/area;
+          const t=1-u-v;
+          if (Math.min(u,v,t)<-.002) continue;
+          const z=u*az+v*bz+t*cz, index=y*width+x;
+          if (z<sideDepth[index]) continue;
+          sideDepth[index]=z;
+          const offset=index*4;
+          pixels[offset]=red;
+          pixels[offset+1]=green;
+          pixels[offset+2]=blue;
+          pixels[offset+3]=255;
+        }
+      }
+    }
+    surface.putImageData(sideBuffer,0,0);
+    ctx.drawImage(sideSurface,0,0,w,h);
+  }
+
   function perspective(ctx,w,h, settings) {
     const {brim,supports,progress,count,angle,pitch,layout="upright"} = settings;
     gridBackground(ctx,w,h);
@@ -201,15 +260,16 @@ const PrintArt = (() => {
       const changed = secondColour((low+high)/2);
       // The cutout changes within and between bands. Sample just inside both edges.
       const mid = spacerSlice((low+high)/2,layout);
-      const lower = spacerSlice(low + (high-low)*.02,layout);
-      const upper = spacerSlice(high - (high-low)*.02,layout);
+      const edgeOffset=Math.min(.0001,(high-low)*.01);
+      const lower = spacerSlice(low + edgeOffset,layout);
+      const upper = spacerSlice(high - edgeOffset,layout);
       mid.forEach((shape, part) => {
         const bottom = lower[part];
         const top = upper[part];
         shape.forEach((point, edge) => {
           const next = (edge+1) % shape.length;
           const dx = shape[next][0] - point[0], dy = shape[next][1] - point[1];
-          if (dx*c - dy*s >= 0) return;
+          if (layout!=="flat" && dx*c - dy*s >= 0) return;
           const normalLength = Math.hypot(dx,dy) || 1;
           const brightness = clamp((dy * .7 - dx * .48) / normalLength,-1,1);
           const tone = 63 + brightness * 13 + (settings.prepare ? 0 : (index % 3) * 1.2);
@@ -219,8 +279,11 @@ const PrintArt = (() => {
       });
     }
 
-    faces.sort((a,b) => a.average - b.average);
-    for (const face of faces) path(ctx,face.points.map(project),face.fill,face.line,face.width);
+    if (layout==="flat") drawSideSurfaces(ctx,w,h,faces,project,depth);
+    else {
+      faces.sort((a,b) => a.average - b.average);
+      for (const face of faces) path(ctx,face.points.map(project),face.fill,face.line,face.width);
+    }
     const capHeight=height-.00001;
     const changed=secondColour(capHeight);
     for (const shape of spacerSlice(capHeight,layout)) {

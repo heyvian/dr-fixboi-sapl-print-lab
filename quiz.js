@@ -21,6 +21,7 @@
       quizContent.innerHTML = `
         <p class="quiz-progress">QUESTION ${questionIndex + 1} OF ${quiz.length}</p>
         <h3 tabindex="-1">${question.prompt}</h3>
+        ${question.image ? `<img class="quiz-picture" src="${question.image}" alt="${question.alt}">` : ""}
         <div class="answers" role="group" aria-label="Choose an answer">
           ${question.choices.map((answer, index) => `<button class="answer" type="button" data-choice="${index}" aria-pressed="false">${answer}</button>`).join("")}
         </div>
