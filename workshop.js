@@ -81,17 +81,18 @@ const PrintWorkshop = (() => {
     }
   };
 
-  const strategies = {
-    upright: ["Check the roof of the opening","The arch sits on its feet. As the roof approaches horizontal, new lines have little plastic underneath. Keep Generate supports on to see the blue scaffold under the roof.","Upright arch"],
-    flat: ["Lay it on its back","One broad face touches the plate. The opening goes straight through every layer, so each one can sit on the layer below.","Arch laid on its back"],
-    inverted: ["Turn it upside down","The flat crown goes on the plate. As the two legs rise, the gap between them opens upward. There’s no roof left to print across the gap.","Upside-down arch"]
-  };
-
-  const spacerStrategies={
-    upright:["Look under the upper rim","The lower rim sits flat. At the top, the wide rim starts outside the narrow waist, over empty space. Flipping the spacer over puts the same overhang at the top.","One-piece spacer standing upright"],
-    flat:["The waist is still in the air","On its side, only the rims touch the plate. The narrow middle hangs above it. The length and curved underside make this a poor bridge without support.","One-piece spacer on its side"],
-    inverted:["Flipping leaves the same overhang","Both rims are the same size. Flipping it still leaves a wide rim to print over the narrow waist.","One-piece spacer upside down"],
-    split:["Cut the spacer through the waist","Separate the two halves and flip one so both wide rims sit on the plate. Each print goes from a wide base to a narrower stem. Join the stems after printing and allow for the seam.","Split spacer with both wide rims on the plate"]
+  const orientationTips = {
+    arch:{
+      upright:"The roof hangs above the opening. Turn Supports on in Preview to see the scaffold. Try another orientation to avoid it.",
+      flat:"A broad face touches the plate, and the opening goes straight through every layer. There’s no roof to print across.",
+      inverted:"The flat crown goes on the plate. The gap opens upward between the legs as they print."
+    },
+    spacer:{
+      upright:"The upper rim sticks out over the narrow waist. Turn Supports on in Preview to see the scaffold under that rim.",
+      flat:"Only the rims touch the plate. The curved waist hangs above it, so laying this part on its side still needs support.",
+      inverted:"Both rims are the same size. Flipping it still leaves a wide rim above the narrow waist.",
+      split:"Cut through the waist and place both wide rims on the plate. Each half narrows as it prints. Join the stems after printing and plan for the seam."
+    }
   };
 
   function supportResult(layout,enabled,example="arch") {
@@ -99,16 +100,16 @@ const PrintWorkshop = (() => {
     return PrintArt.needsSupports(example,layout) ? "Supports enabled. Scaffolding is generated under the overhang." : "Supports enabled. This layout needs none.";
   }
 
-  function mount({printers,onPrinterChange,onLayoutChange,onSlicerChange}) {
+  function mount({printers,onPrinterChange,onSlicerChange}) {
     const el = id => document.getElementById(id);
     const printerSelect = el("filament-printer"), settingsSelect = el("settings-slicer");
     const modeOptions = Array.from(el("filament-modes").querySelectorAll("button"));
-    const stepOptions = el("filament-steps"), strategyOptions = el("support-options");
-    const colourSlider=el("colour-layer"), supportEnabled=el("support-demo-enabled"), strategyExample=el("strategy-example");
+    const stepOptions = el("filament-steps");
+    const colourSlider=el("colour-layer");
     const colourDemo=el("colour-demo"), colourSelect=el("colour-slicer"), pausePanel=el("pause-panel");
     const colourTabs=Array.from(colourDemo.querySelectorAll("[data-colour-stage]"));
     let currentSlicer="cura", pauseStep=-1, pauseLayer=0, pauseAction="Pause";
-    let key = "ke", mode = "load", stepIndex = 0, strategy = "flat", force="along", load="pull";
+    let key = "ke", mode = "load", stepIndex = 0, force="along", load="pull";
 
     function steps() {
       if (mode !== "media") return filament[key][mode];
@@ -137,9 +138,6 @@ const PrintWorkshop = (() => {
       mark(button.parentElement.children,button);
       showStrength();
     });
-    const drawStrategy = PrintArt.previewArch(el("support-model"),() => ({
-      example:strategyExample.value,layout:strategy,supports:supportEnabled.checked
-    }));
     const drawColour = PrintArt.previewArch(el("colour-model"),() => ({
       prepare:colourDemo.dataset.stage==="prepare",
       progress:colourDemo.dataset.stage==="preview" ? Number(colourSlider.value)/120 : 1,
@@ -206,20 +204,6 @@ const PrintWorkshop = (() => {
       for (const [id,,,cura,other] of settings) {
         el("setting-"+id).textContent=isPrusa ? prusaPaths[id] : isCura ? cura : other;
       }
-    }
-
-    function showStrategy() {
-      const spacer=strategyExample.value==="spacer";
-      const [title,body,caption]=(spacer ? spacerStrategies : strategies)[strategy];
-      strategyOptions.querySelector('[data-strategy="flat"]').textContent=spacer ? "On its side" : "On its back";
-      strategyOptions.querySelector('[data-strategy="split"]').textContent=spacer ? "Split in two" : "Split the spacer in two";
-      mark(strategyOptions.children,strategyOptions.querySelector('[data-strategy="'+strategy+'"]'));
-      el("support-step-title").textContent = title;
-      el("support-step-body").textContent = body;
-      el("support-caption").textContent = caption;
-      el("strategy-result").textContent = supportResult(strategy,supportEnabled.checked,strategyExample.value);
-      el("support-model").setAttribute("aria-label",caption);
-      drawStrategy();
     }
 
     function showColour() {
@@ -322,7 +306,7 @@ const PrintWorkshop = (() => {
 
     el("settings-list").innerHTML=settings.map(([id,name,body])=>`
       <div><dt><canvas data-setting-icon="${id}" aria-hidden="true"></canvas><span>${name}</span></dt><dd><span id="setting-${id}" class="setting-path"></span>${body}</dd></div>`).join("");
-    for (const canvas of el("settings-list").querySelectorAll("[data-setting-icon]")) {
+    for (const canvas of document.querySelectorAll("[data-setting-icon]")) {
       PrintArt.settingIcon(canvas,canvas.dataset.settingIcon);
     }
     printerSelect.addEventListener("change",() => onPrinterChange(printerSelect.value));
@@ -335,26 +319,12 @@ const PrintWorkshop = (() => {
       if (button) showStep(Number(button.dataset.filamentStep));
     });
     settingsSelect.addEventListener("change",() => onSlicerChange(settingsSelect.value));
-    strategyOptions.addEventListener("click",event => {
-      const button = event.target.closest("[data-strategy]");
-      if (!button) return;
-      strategy = button.dataset.strategy;
-      if(strategy==="split") strategyExample.value="spacer";
-      showStrategy();
-    });
-    strategyExample.addEventListener("change",()=>{
-      if(strategy==="split" && strategyExample.value==="arch") strategy="upright";
-      showStrategy();
-    });
-    supportEnabled.addEventListener("change",showStrategy);
-    el("strategy-to-lab").addEventListener("click",() => onLayoutChange(strategy,supportEnabled.checked,strategyExample.value));
     colourSlider.addEventListener("input",() => { showColour(); renderPausePanel(); });
     showMode(mode);
-    showStrategy();
     showStrength();
     showColour();
     return {showPrinter,showSlicer,showPort:() => showMode("media",true)};
   }
 
-  return {mount,supportResult};
+  return {mount,supportResult,orientationTips};
 })();

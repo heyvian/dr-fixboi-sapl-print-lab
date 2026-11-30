@@ -143,7 +143,7 @@ slicerPanel.addEventListener("click", event => {
   if (button) showSlicerStep(Number(button.dataset.step));
 });
 
-const workshop = PrintWorkshop.mount({printers,onPrinterChange:showPrinter,onLayoutChange:applySupportLayout,onSlicerChange:showSlicer});
+const workshop = PrintWorkshop.mount({printers,onPrinterChange:showPrinter,onSlicerChange:showSlicer});
 byId("printer-guide").addEventListener("click",event => {
   if (event.target.closest("[data-show-port]")) workshop.showPort();
 });
@@ -206,6 +206,8 @@ function showLab() {
   const skin=PrintArt.isSkinLayer(Number(layer),count);
   const sliceNote=toolpaths ? (skin ? "Solid skin covers the infill at this layer." : `${walls} ${walls===1 ? "wall" : "walls"}, ${infill}% infill.`) : "";
   byId("lab-support-result").textContent=PrintWorkshop.supportResult(layout,fields.supports.checked,example);
+  byId("lab-orientation-tip").textContent=PrintWorkshop.orientationTips[example][layout];
+  byId("lab-model").setAttribute("aria-label", "Interactive slicer preview. " + notes[layout]);
   byId("lab-summary").textContent=[notes[layout],sliceNote,fields.brim.checked ? "Brim enabled." : ""].filter(Boolean).join(" ");
   redrawLab();
 }
@@ -215,15 +217,6 @@ function updateLabLayoutOptions() {
   fields.orient.querySelector('[value="flat"]').textContent=spacer ? "On its side" : "On its back";
   fields.orient.querySelector('[value="split"]').disabled=!spacer;
   if(!spacer && fields.orient.value==="split") fields.orient.value="upright";
-}
-
-function applySupportLayout(layout,enabled,example) {
-  fields["lab-example"].value=example;
-  updateLabLayoutOptions();
-  fields.orient.value=layout;
-  fields.supports.checked=enabled;
-  fields.orient.dispatchEvent(new Event("input"));
-  setLabStage("preview");
 }
 
 const scrub = fields["layer-scrub"];
