@@ -1,0 +1,269 @@
+"use strict";
+
+const byId = id => document.getElementById(id);
+const findAll = (scope, selector) => Array.from(scope.querySelectorAll(selector));
+const { printers, profileNotes, slicers, symptoms, quiz } = PrintLessons;
+
+function selectButton(buttons, selected, attribute = "aria-pressed") {
+  buttons.forEach(button => button.setAttribute(attribute, String(button === selected)));
+}
+
+const printerSelect = byId("slicer-printer");
+const printerOptions = findAll(byId("printer-options"), "[data-printer]");
+
+let mediaView;
+
+function showPrinter(key) {
+  mediaView?.disconnect?.();
+  const printer = printers[key];
+  selectButton(printerOptions, printerOptions.find(button => button.dataset.printer === key));
+  printerOptions.forEach(button => {
+    button.querySelector(".card-indicator").textContent = button.dataset.printer === key ? "−" : "+";
+  });
+  printerSelect.value = key;
+  byId("printer-guide").innerHTML = `
+    <div class="window-bar"><span>${printer.name.toUpperCase()}</span><span>${printer.media.toUpperCase()}</span></div>
+    <div class="printer-content">
+      <div>
+        <h3 id="printer-guide-title">${printer.title}</h3>
+        <p>${printer.intro}</p><p class="machine-spec"><strong>Build volume</strong> ${printer.volume} mm</p>
+        <ol class="steps">${printer.steps.map(([heading, text]) => `<li><strong>${heading}</strong> ${text}</li>`).join("")}</ol>
+        <p class="note"><strong>File missing?</strong> Check for a real .gcode file with a short, simple name at the top level of the drive or card. Try a lab-approved spare before asking staff about formatting.</p>
+        <a class="text-link" href="#slicers">Slice for this printer</a>
+        <span aria-hidden="true"> · </span>
+        <a class="text-link" href="${printer.source}">Creality documentation</a>
+      </div>
+      <figure class="media-figure">
+        <canvas id="media-diagram" aria-hidden="true"></canvas>
+        <figcaption><strong>${printer.media}</strong>${printer.orientation}</figcaption>
+      </figure>
+    </div>`;
+  mediaView = PrintArt.media(byId("media-diagram"),key);
+  showProfileNote();
+}
+
+let activeSlicer = "cura";
+let activeStep = 0;
+let slicerView;
+const slicerTabs = findAll(byId("slicer-tabs"), "[role=tab]");
+const slicerPanel = byId("slicer-panel");
+
+function showProfileNote() {
+  byId("preset-note").textContent = profileNotes[activeSlicer][printerSelect.value];
+}
+
+function showSlicerStep(index) {
+  activeStep = index;
+  const steps = findAll(slicerPanel, ".step-button");
+  selectButton(steps, steps[index]);
+  const [title, menu, description] = slicers[activeSlicer].steps[index];
+  byId("step-title").textContent = title;
+  byId("step-menu").textContent = menu;
+  byId("step-description").textContent = description;
+  byId("sample-download").hidden = index !== 1;
+  slicerView();
+  byId("slicer-next").textContent = index === steps.length - 1 ? "Start again" : "Next step";
+}
+
+function showSlicer(key, focus = false) {
+  slicerView?.disconnect?.();
+  activeStep = 0;
+  const selected = slicerTabs.find(tab => tab.dataset.slicer === key);
+  activeSlicer = key;
+  const slicer = slicers[key];
+  selectButton(slicerTabs, selected, "aria-selected");
+  slicerTabs.forEach(tab => { tab.tabIndex = tab === selected ? 0 : -1; });
+  slicerPanel.setAttribute("aria-labelledby", selected.id);
+  slicerPanel.innerHTML = `
+    <div class="step-selector" role="group" aria-label="Walkthrough steps">
+      ${slicer.steps.map(([title], index) => `<button type="button" class="step-button" data-step="${index}" aria-pressed="false" aria-controls="step-detail"><span aria-hidden="true">${index+1}</span>${title}</button>`).join("")}
+    </div>
+    <div id="step-detail" class="step-detail">
+      <canvas id="step-visual" class="step-visual" aria-hidden="true"></canvas>
+      <div class="step-detail-body">
+        <h3 id="step-title"></h3>
+        <p id="step-menu" class="step-menu"></p>
+        <p id="step-description"></p>
+        <p id="sample-download" hidden><a class="text-link" href="practice-arch.stl" download>Download the practice arch STL</a></p>
+        <button type="button" id="slicer-next" class="button lime">Next step</button>
+        <a class="text-link slicer-source" href="${slicer.source}">Slicer documentation</a>
+      </div>
+    </div>`;
+  slicerView = PrintArt.slicer(byId("step-visual"), () => activeStep);
+  showSlicerStep(0);
+  showProfileNote();
+  if (focus) selected.focus();
+}
+
+printerOptions.forEach(button => button.addEventListener("click", () => showPrinter(button.dataset.printer)));
+printerSelect.addEventListener("change", () => showPrinter(printerSelect.value));
+slicerTabs.forEach(tab => tab.addEventListener("click", () => showSlicer(tab.dataset.slicer)));
+byId("slicer-tabs").addEventListener("keydown", event => {
+  const index = slicerTabs.indexOf(event.target);
+  if (index < 0) return;
+  const moves = { ArrowLeft:(index+slicerTabs.length-1)%slicerTabs.length, ArrowRight:(index+1)%slicerTabs.length, Home:0, End:slicerTabs.length-1 };
+  if (!(event.key in moves)) return;
+  event.preventDefault();
+  showSlicer(slicerTabs[moves[event.key]].dataset.slicer,true);
+});
+slicerPanel.addEventListener("click", event => {
+  if (event.target.id === "slicer-next") {
+    showSlicerStep((activeStep+1)%slicers[activeSlicer].steps.length);
+    return;
+  }
+  const button = event.target.closest("button[data-step]");
+  if (button) showSlicerStep(Number(button.dataset.step));
+});
+
+showSlicer("cura");
+showPrinter("ke");
+
+findAll(document, "[data-printer-art]").forEach(canvas => PrintArt.printer(canvas, canvas.dataset.printerArt));
+PrintArt.interactiveArch(byId("hero-model"), byId("hero-orbit"), () => ({
+  hero:true, flat:false, brim:false, supports:false, progress:1, count:120, view:"model"
+}));
+
+const controlIds = ["height", "infill", "walls", "orient", "supports", "brim", "layer-scrub"];
+const fields = Object.fromEntries(controlIds.map(id => [id, byId(id)]));
+const viewButtons = findAll(document, "[data-view]");
+let previewMode = "model";
+
+function getLabSettings() {
+  const flat = fields.orient.value === "flat";
+  const heightMM = Number(fields.height.value) / 100;
+  const count = Math.ceil((flat ? 16.5 : 24) / heightMM);
+  return {
+    flat, heightMM, count, view:previewMode, progress:Number(fields["layer-scrub"].value)/count,
+    brim:fields.brim.checked, supports:fields.supports.checked,
+    infill:Number(fields.infill.value), walls:Number(fields.walls.value)
+  };
+}
+
+const redrawLab = PrintArt.interactiveArch(byId("lab-model"), byId("lab-orbit"), getLabSettings);
+
+function showLab() {
+  const settings = getLabSettings();
+  byId("height-value").textContent = settings.heightMM.toFixed(2) + " mm";
+  byId("infill-value").textContent = settings.infill + "%";
+  const layer = fields["layer-scrub"].value;
+  byId("layer-readout").textContent = layer + " / " + settings.count;
+  fields["layer-scrub"].setAttribute("aria-valuetext", "Layer " + layer + " of " + settings.count);
+  fields.height.setAttribute("aria-valuetext", settings.heightMM.toFixed(2) + " millimeters");
+  fields.infill.setAttribute("aria-valuetext", settings.infill + " percent");
+  byId("lab-orbit").hidden = previewMode === "layer";
+  byId("lab-summary").textContent = [
+    settings.flat ? "Broad face on the plate." : "Upright on two feet.",
+    settings.supports ? (settings.flat ? "This orientation needs no supports in the demo." : "Blue scaffolding fills the opening.") : "Supports off.",
+    settings.brim ? "Lime brim at the base." : "Brim off."
+  ].join(" ");
+  redrawLab();
+}
+
+const scrub = fields["layer-scrub"];
+let lastCount = Number(scrub.max);
+Object.values(fields).forEach(field => field.addEventListener("input", () => {
+  const { count } = getLabSettings();
+  if (count !== lastCount) {
+    const portion = Number(scrub.value) / lastCount;
+    scrub.max = count;
+    scrub.value = Math.max(1, Math.round(portion * count));
+    lastCount = count;
+  }
+  showLab();
+}));
+viewButtons.forEach(button => button.addEventListener("click", () => {
+  previewMode = button.dataset.view;
+  selectButton(viewButtons, button);
+  if (previewMode === "layer" && Number(scrub.value) === lastCount) {
+    scrub.value = Math.ceil(lastCount * .60);
+  }
+  showLab();
+}));
+byId("lab-reset").addEventListener("click", () => {
+  fields.height.value = 20;
+  fields.infill.value = 15;
+  fields.walls.value = 2;
+  fields.orient.value = "upright";
+  fields.supports.checked = false;
+  fields.brim.checked = false;
+  lastCount = 120;
+  scrub.max = lastCount;
+  scrub.value = lastCount;
+  previewMode = "model";
+  selectButton(viewButtons, viewButtons[0]);
+  showLab();
+});
+showLab();
+
+const symptomButtons = findAll(byId("layer-examples"), "[data-symptom]");
+symptomButtons.forEach(button => {
+  PrintArt.sampleLayer(button.querySelector("canvas"), button.dataset.symptom);
+  button.addEventListener("click", () => {
+    selectButton(symptomButtons, button);
+    byId("layer-advice").textContent = symptoms[button.dataset.symptom];
+  });
+});
+byId("layer-advice").textContent = symptoms.good;
+
+let questionIndex = -1;
+let selection = -1;
+let score = 0;
+let checked = false;
+const quizContent = byId("quiz-content");
+
+function showQuiz(focus = false) {
+  const question = quiz[questionIndex];
+  if (questionIndex < 0) {
+    quizContent.innerHTML = '<p>Review file types, printer media, layer height, and what to do when a print lifts.</p><button class="button lime" type="button" data-action="start">Start quiz</button>';
+  } else if (!question) {
+    const result = score === quiz.length ? "You’ve got the basics. Check the machine guide when you’re at the printer." : "Revisit any topic that felt tricky, then try the quiz again.";
+    quizContent.innerHTML = `<h3 tabindex="-1">You got ${score} of ${quiz.length} right</h3><p>${result}</p><button class="button lime" type="button" data-action="start">Try again</button>`;
+  } else {
+    quizContent.innerHTML = `
+      <p class="quiz-progress">QUESTION ${questionIndex + 1} OF ${quiz.length}</p>
+      <h3 tabindex="-1">${question.prompt}</h3>
+      <div class="answers" role="group" aria-label="Choose an answer">
+        ${question.choices.map((answer, index) => `<button class="answer" type="button" data-choice="${index}" aria-pressed="false">${answer}</button>`).join("")}
+      </div>
+      <p class="note" id="quiz-feedback" role="status" hidden></p>
+      <button class="button lime" type="button" data-action="check" disabled>Check answer</button>`;
+  }
+  if (focus) quizContent.querySelector("h3")?.focus();
+}
+
+quizContent.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  const question = quiz[questionIndex];
+  const choices = findAll(quizContent, "[data-choice]");
+  if (button.dataset.choice !== undefined && !checked) {
+    selection = Number(button.dataset.choice);
+    selectButton(choices, button);
+    quizContent.querySelector("[data-action=check]").disabled = false;
+    return;
+  }
+
+  if (button.dataset.action === "check" && selection >= 0 && !checked) {
+    checked = true;
+    const correct = selection === question.answer;
+    if (correct) score++;
+    choices.forEach(choice => { choice.disabled = true; });
+    choices[question.answer].classList.add("correct");
+    if (!correct) choices[selection].classList.add("incorrect");
+    const feedback = byId("quiz-feedback");
+    feedback.hidden = false;
+    feedback.textContent = (correct ? "Correct. " : "The answer is “" + question.choices[question.answer] + ".” ") + question.why;
+    button.dataset.action = "next";
+    button.textContent = questionIndex === quiz.length - 1 ? "See results" : "Next question";
+  } else if (button.dataset.action === "start" || button.dataset.action === "next") {
+    if (button.dataset.action === "start") {
+      score = 0;
+      questionIndex = -1;
+    }
+    questionIndex++;
+    selection = -1;
+    checked = false;
+    showQuiz(true);
+  }
+});
+showQuiz();
