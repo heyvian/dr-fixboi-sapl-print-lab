@@ -81,7 +81,7 @@ const PrintLessons = {
         ["Choose a starting preset", "Prepare › Material and Print Settings", "Pick the loaded material and a standard quality preset. Use Custom or the settings search to find wall count, infill, supports, and build plate adhesion."],
         ["Slice the model", "Prepare › Slice", "Cura works out the nozzle moves and estimates time and material. Check that the model, supports, and brim fit on the plate."],
         ["Inspect the preview", "Preview › Layer slider", "Drag from the first layer upward. Look for complete first-layer outlines, floating sections without support, and fine details that have disappeared."],
-        ["Export to the right media", "Save to Disk or Save to Removable Drive", "Save the .gcode with a short name such as arch-ke.gcode. Copy it to the correct USB drive or card and eject it from the computer."]
+        ["Export to the right media", "Save to Disk or Save to Removable Drive", "Save the .gcode with a short name such as spacer-ke.gcode. Copy it to the correct USB drive or card and eject it from the computer."]
       ]
     },
     orca: {
@@ -138,7 +138,7 @@ const PrintLessons = {
     { prompt: "A corner starts lifting during the first layer. What can you try at the next attempt?", choices: ["Turn the bed knobs while it’s moving", "Pull the part off while it’s printing", "Clean and reseat the plate, or put a broader face down and re-slice"], answer: 2, why: "You can improve the footprint and remove oil without changing machine calibration." },
     { prompt: "What should you check before taking a finished print off?", choices: ["The printer has stopped moving and the plate has cooled", "The nozzle is still at printing temperature", "The media is still being read"], answer: 0, why: "When the flexible sheet is cool, lift it by the edges and gently flex it to pop the print off." },
     { prompt: "Where does filament go first on the KE and S1?", choices: ["Into the nozzle from underneath", "Through the runout sensor, then into the print head", "Around the side of the sensor"], answer: 1, why: "Thread the sensor first so it can detect when the filament runs out." },
-    { prompt: "What should you try before adding supports under the arch?", choices: ["Lay a broad face on the plate and re-slice", "Turn a bed-leveling knob", "Set the infill to 100%"], answer: 0, why: "Changing how the part sits can remove the feature that would otherwise print in midair." },
+    { prompt: "How can this spacer print without supports?", choices: ["Split it through the narrow waist and put both wide rims on the plate", "Turn a bed-leveling knob", "Set the infill to 100%"], answer: 0, why: "Each half starts wide and gets narrower, so every new layer has something underneath it." },
     { prompt: "How can one nozzle print raised letters in a second colour?", choices: ["Change one of the bed knobs", "Put both filaments in the feeder together", "Pause at the first letters-only layer and swap filament"], answer: 2, why: "Use a tested pause method, then feed the new colour, purge, and resume." }
   ]
 };

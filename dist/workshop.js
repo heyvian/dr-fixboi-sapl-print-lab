@@ -82,22 +82,15 @@ const PrintWorkshop = (() => {
   };
 
   const orientationTips = {
-    arch:{
-      upright:"The roof hangs above the opening. Turn Supports on in Preview to see the scaffold. Try another orientation to avoid it.",
-      flat:"A broad face touches the plate, and the opening goes straight through every layer. There’s no roof to print across.",
-      inverted:"The flat crown goes on the plate. The gap opens upward between the legs as they print."
-    },
-    spacer:{
-      upright:"The upper rim sticks out over the narrow waist. Turn Supports on in Preview to see the scaffold under that rim.",
-      flat:"Only the rims touch the plate. The curved waist hangs above it, so laying this part on its side still needs support.",
-      inverted:"Both rims are the same size. Flipping it still leaves a wide rim above the narrow waist.",
-      split:"Cut through the waist and place both wide rims on the plate. Each half narrows as it prints. Join the stems after printing and plan for the seam."
-    }
+    upright:"The upper rim sticks out over the narrow waist. Turn Supports on in Preview to see the scaffold under that rim.",
+    flat:"Only the rims touch the plate. The curved waist hangs above it, so laying this part on its side still needs support.",
+    inverted:"Both rims are the same size. Flipping it still leaves a wide rim above the narrow waist.",
+    split:"Cut through the waist and place both wide rims on the plate. Each half narrows as it prints. Join the stems after printing and plan for the seam."
   };
 
-  function supportResult(layout,enabled,example="arch") {
-    if (!enabled) return PrintArt.needsSupports(example,layout) ? "Supports off. Check the overhang before printing." : "Supports off.";
-    return PrintArt.needsSupports(example,layout) ? "Supports enabled. Scaffolding is generated under the overhang." : "Supports enabled. This layout needs none.";
+  function supportResult(layout,enabled) {
+    if (!enabled) return PrintArt.needsSupports(layout) ? "Supports off. Check the overhang before printing." : "Supports off.";
+    return PrintArt.needsSupports(layout) ? "Supports enabled. Scaffolding is generated under the overhang." : "Supports enabled. This layout needs none.";
   }
 
   function mount({printers,onPrinterChange,onSlicerChange}) {
@@ -138,7 +131,7 @@ const PrintWorkshop = (() => {
       mark(button.parentElement.children,button);
       showStrength();
     });
-    const drawColour = PrintArt.previewArch(el("colour-model"),() => ({
+    const drawColour = PrintArt.previewSpacer(el("colour-model"),() => ({
       prepare:colourDemo.dataset.stage==="prepare",
       progress:colourDemo.dataset.stage==="preview" ? Number(colourSlider.value)/120 : 1,
       swapAt:colourDemo.dataset.stage==="preview" && pauseLayer ? (pauseLayer-1)/120 : undefined

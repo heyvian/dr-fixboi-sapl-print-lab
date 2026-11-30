@@ -27,7 +27,7 @@
     <div class="shell header-inner">
       <a class="brand" href="#home"><img class="brand-mark" src="icon.png" width="34" height="34" alt=""><span>Dr. FixBoi<sup>®</sup>’s <strong>Print Lab</strong></span></a>
       <nav aria-label="Guide navigation">
-        <a href="#file-formats">Model files</a><a href="#slicers">Slice</a><a href="#lab">Settings</a><a href="#supports-guide">Supports</a><a href="#strength">Strength</a><a href="#printers">At the printer</a><a href="#filament">Printer in 3D</a><a href="#care">Plate care</a><a href="#guides">Official guides</a><a href="#advanced">Advanced</a><a href="#buying">Buying a printer</a><button type="button" class="nav-quiz" id="quiz-open" aria-haspopup="dialog">Quiz</button>
+        <a href="#file-formats">Model files</a><a href="#slicers">Slice</a><a href="#lab">Settings</a><a href="#supports-guide">Supports</a><a href="#strength">Strength</a><a href="#printers">At the printer</a><a href="#filament">Printer in 3D</a><a href="#care">Plate care</a><a href="#guides">Official guides</a><a class="nav-advanced" href="#advanced"><span aria-hidden="true">✦</span> Advanced printing</a><a href="#buying">Buying a printer</a><button type="button" class="nav-quiz" id="quiz-open" aria-haspopup="dialog">Quiz</button>
       </nav>
     </div>
   </header>
@@ -42,12 +42,12 @@
       <figure class="hero-figure window">
         <div class="window-bar"><span><span class="cube-icon" aria-hidden="true">◇</span> PRINT PREVIEW</span><span class="window-controls" aria-hidden="true"><i></i><i></i><i></i></span></div>
         <div class="hero-stage">
-          <canvas id="hero-model" role="img" aria-label="A pink, layered 3D architectural arch on a gridded build plate."></canvas>
+          <canvas id="hero-model" role="img" aria-label="A pink spool-shaped spacer with wide rims and a narrow waist on a gridded build plate."></canvas>
           <span class="stage-corner stage-top" aria-hidden="true">PERSPECTIVE</span>
           <span class="stage-corner stage-bottom" aria-hidden="true">X&nbsp; / &nbsp;Y&nbsp; / &nbsp;Z</span>
-          <button id="hero-orbit" class="orbit" type="button" aria-label="Rotate the sample arch" title="Rotate the sample arch">↻</button>
+          <button id="hero-orbit" class="orbit" type="button" aria-label="Rotate the sample spacer" title="Rotate the sample spacer">↻</button>
         </div>
-        <figcaption><span>Practice arch</span><span>Drag to orbit</span></figcaption>
+        <figcaption><span>Practice spacer</span><span>Drag to orbit</span></figcaption>
       </figure>
     </section>
 
@@ -95,7 +95,7 @@
     <section id="lab" class="section" aria-labelledby="lab-title">
       <div class="section-heading">
         <div><p class="eyebrow">LEARN BY DOING</p><h2 id="lab-title">Settings Lab</h2></div>
-        <p>Try settings on the practice arch. At SAPL, use the approved slicer preset and check with staff before changing its saved values.</p>
+        <p>Try settings on the spool-shaped spacer. At SAPL, use the approved slicer preset and check with staff before changing its saved values.</p>
       </div>
       <div class="window lab-window" id="lab-demo" data-stage="prepare" data-slicer="cura">
         <div class="window-bar"><span>◇ &nbsp; SLICER PRACTICE</span><span>DEMO ONLY</span></div>
@@ -107,7 +107,7 @@
         <div class="lab-layout">
           <div class="lab-display">
             <div class="layer-stage">
-              <canvas id="lab-model" role="img" aria-describedby="lab-summary" aria-label="Interactive slicer preview of the practice arch."></canvas>
+              <canvas id="lab-model" role="img" aria-describedby="lab-summary" aria-label="Interactive slicer preview of the practice spacer."></canvas>
               <div class="lab-view-actions"><button type="button" id="lab-orbit" class="orbit" aria-label="Rotate the 3D model" title="Rotate the 3D model">↻</button></div>
               <div class="layer-rail preview-only">
                 <label for="layer-scrub">Layers</label>
@@ -124,8 +124,7 @@
             <p id="lab-summary" class="lab-summary"></p>
             <div class="lab-orientation">
               <div class="lab-orientation-picks">
-                <label for="lab-example">Practice model <select id="lab-example"><option value="arch">Arch</option><option value="spacer">Spool-shaped spacer</option></select></label>
-                <label for="orient">Orientation <select id="orient"><option value="upright">Upright</option><option value="flat">On its back</option><option value="inverted">Upside down</option><option value="split" disabled>Split in two</option></select></label>
+                <label for="orient">Orientation <select id="orient"><option value="upright">Upright</option><option value="flat">On its side</option><option value="inverted">Upside down</option><option value="split">Split in two</option></select></label>
               </div>
               <p id="lab-orientation-tip" role="status"></p>
             </div>
@@ -346,11 +345,13 @@
       </div>
     </section>
 
-    <section id="advanced" class="section" aria-labelledby="advanced-title">
+    <section id="advanced" class="section advanced-section" aria-labelledby="advanced-title">
       <div class="section-heading">
-        <div><p class="eyebrow">ADVANCED</p><h2 id="advanced-title">Print in two colours</h2></div>
-        <p>One nozzle can make a stripe or raised lettering by switching filament between layers. Try the swap on a short test print first.</p>
+        <div><h2 id="advanced-title">Advanced printing</h2></div>
+        <p>Try a manual colour change, test a joint before a long print, and plan which surfaces matter most.</p>
       </div>
+      <h3 class="advanced-topic">Print in two colours</h3>
+      <p class="advanced-intro">One nozzle can make a stripe or raised lettering by switching filament between layers. Try the swap on a short test print first.</p>
       <div class="window colour-window" id="colour-demo" data-stage="preview" data-slicer="cura">
         <div class="window-bar"><span>◇ &nbsp; COLOUR CHANGE PRACTICE</span><span>DEMO ONLY</span></div>
         <div class="demo-appbar">
@@ -364,7 +365,7 @@
               <button type="button" id="pause-extensions" class="pause-trigger">Extensions</button>
             </div>
             <div class="layer-stage">
-              <canvas id="colour-model" role="img" aria-describedby="colour-summary" aria-label="Practice arch with a possible colour change between layers."></canvas>
+              <canvas id="colour-model" role="img" aria-describedby="colour-summary" aria-label="Practice spacer with a possible colour change between layers."></canvas>
               <div class="layer-rail preview-only">
                 <label for="colour-layer">Layers</label><output id="colour-readout" for="colour-layer"></output>
                 <div class="colour-slider-track"><input type="range" id="colour-layer" min="2" max="120" value="72" aria-orientation="vertical" aria-describedby="colour-slider-help"><span id="colour-pause-mark" aria-hidden="true" hidden></span></div>
