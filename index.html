@@ -8,17 +8,18 @@
   <title>Dr. FixBoi®’s SAPL Print Lab</title>
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="apple-touch-icon" href="icon.png">
-  <link rel="stylesheet" href="styles.css">
-  <script src="models.js" defer></script>
-  <script src="lessons.js" defer></script>
-  <script src="vendor/three.min.js" defer></script>
-  <script src="printer-geometry.js" defer></script>
-  <script src="printer-raster.js" defer></script>
-  <script src="printer-studio.js" defer></script>
-  <script src="printer-models.js" defer></script>
-  <script src="workshop.js" defer></script>
-  <script src="printer-controls.js" defer></script>
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=studio1">
+  <script src="models.js?v=studio1" defer></script>
+  <script src="lessons.js?v=studio1" defer></script>
+  <script src="quiz.js?v=studio1" defer></script>
+  <script src="vendor/three.min.js?v=studio1" defer></script>
+  <script src="printer-geometry.js?v=studio1" defer></script>
+  <script src="printer-raster.js?v=studio1" defer></script>
+  <script src="printer-studio.js?v=studio1" defer></script>
+  <script src="printer-models.js?v=studio1" defer></script>
+  <script src="workshop.js?v=studio1" defer></script>
+  <script src="printer-controls.js?v=studio1" defer></script>
+  <script src="app.js?v=studio1" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to the guide</a>
@@ -348,7 +349,7 @@
     <section id="advanced" class="section advanced-section" aria-labelledby="advanced-title">
       <div class="section-heading">
         <div><h2 id="advanced-title">Advanced printing</h2></div>
-        <p>Try a manual colour change, test a joint before a long print, and plan which surfaces matter most.</p>
+        <p>Practise a manual colour change, tile a site model, or design parts that fit together.</p>
       </div>
       <h3 class="advanced-topic">Print in two colours</h3>
       <p class="advanced-intro">One nozzle can make a stripe or raised lettering by switching filament between layers. Try the swap on a short test print first.</p>
@@ -399,6 +400,39 @@
           <p class="pause-joke">The whole print queue is waiting for your dramatic return.</p>
         </div>
       </aside>
+      <article class="window advanced-project" id="site-tiles" aria-labelledby="site-tiles-title">
+        <div class="window-bar"><span>✦ &nbsp; ARCHITECTURE WORKFLOW</span></div>
+        <div class="terrain-layout">
+          <canvas id="terrain-model" role="img" aria-label="A topographic site model shown beside its build plate." aria-describedby="terrain-status"></canvas>
+          <div class="card-body">
+            <h3 id="site-tiles-title">Tile a site model</h3>
+            <p>A 60 m site is 300 mm across at 1:200. It overhangs a 220 mm plate. Split it into four 150 mm tiles and keep the same scale and base height on all four.</p>
+            <div class="tab-row" id="terrain-options" role="group" aria-label="Site model layout">
+              <button type="button" data-terrain="whole" aria-pressed="true">Whole site</button>
+              <button type="button" data-terrain="tiles" aria-pressed="false">Four tiles</button>
+            </div>
+            <p class="note" id="terrain-status" role="status"></p>
+            <p>Put seams between buildings where possible and number the undersides. Leave room for a brim. Slice a short sample of a seam before printing the full site and mount the finished tiles on a flat backing.</p>
+          </div>
+        </div>
+      </article>
+      <article class="window advanced-project" id="joint-fits" aria-labelledby="joint-title">
+        <div class="window-bar"><span>✦ &nbsp; ASSEMBLY</span></div>
+        <div class="terrain-layout joint-layout">
+          <canvas id="joint-model" role="img" aria-label="A cross-section of two parts fitting together." aria-describedby="joint-status"></canvas>
+          <div class="card-body">
+            <h3 id="joint-title">Make parts fit</h3>
+            <p>Use a slide for removable walls, a friction fit for model inserts, or a snap for something you want to click into place.</p>
+            <div class="tab-row" id="joint-options" role="group" aria-label="Joint type">
+              <button type="button" data-joint="slide" aria-pressed="true">Sliding fit</button>
+              <button type="button" data-joint="press" aria-pressed="false">Friction fit</button>
+              <button type="button" data-joint="snap" aria-pressed="false">Snap fit</button>
+            </div>
+            <p class="note" id="joint-status" role="status"></p>
+            <p><strong>Print a test strip first.</strong> Place a few short slots of different widths beside the mating tab. Label them, use the same material and orientation as the final part, and try each after it cools. A small lead-in chamfer helps the tab find the opening.</p>
+          </div>
+        </div>
+      </article>
       <div class="advanced-notes">
         <details><summary>Where to put a pause</summary>
           <dl class="pause-list">
@@ -410,7 +444,7 @@
           <p>A Filament Change command can be ignored on some firmware even when the slicer offers it. The same pause method may behave differently on the KE, S1, and 5 Pro.</p>
           <a class="text-link" href="https://github.com/Ultimaker/Cura/blob/main/plugins/PostProcessingPlugin/scripts/PauseAtHeight.py">Cura pause reference</a> · <a class="text-link" href="https://help.prusa3d.com/article/insert-pause-or-custom-g-code-at-layer_120490">PrusaSlicer pause reference</a> · <a class="text-link" href="https://help.prusa3d.com/article/color-change_1687">PrusaSlicer colour change reference</a>
         </details>
-        <details><summary>Test fits before a long print</summary><p>Print a small sample of a joint or hole. A perfectly matching size in CAD can bind in real plastic. Leave designed clearance, check it with the actual mating part, and adjust the model before committing to the full job.</p></details>
+        <details><summary>Use pins and glue for permanent joints</summary><p>Add separate alignment pins or a shallow tongue if two pieces need to line up. Check the dry fit on a flat surface. Leave room for adhesive and use a glue compatible with your filament.</p></details>
         <details><summary>Plan for strength and finish</summary><p>Orient thin or loaded parts so the main force runs along layers where practical. Keep an important face away from supports, and use a small test to check fit and surface quality. Save the slicer project so you can repeat the result on the same machine later.</p></details>
       </div>
     </section>

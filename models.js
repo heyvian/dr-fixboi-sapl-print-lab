@@ -445,6 +445,89 @@ const PrintArt = (() => {
     });
   }
 
+  function terrain(canvas,getLayout) {
+    return canvasView(canvas,(ctx,w,h)=>{
+      gridBackground(ctx,w,h);
+      const split=getLayout()==="tiles";
+      const scale=Math.min(w/202,h/151);
+      const project=([x,y,z])=>[w/2+scale*(.84*x-.67*y),h*.48+scale*(.30*x+.48*y-z)];
+      const palette=["#8c6dbb","#9b7ccc","#a88dd4","#bfa7df","#d6c4ec","#e9dcf3"];
+      const elevation=(x,y)=>Math.max(0,Math.round(5*Math.exp(-((x-28)**2+(y+12)**2)/2600)-Math.abs(y)/48));
+      const points=[];
+      const corner=split ? [32,32] : [0,0];
+      const plate=atZ(box(corner[0]-36.7,corner[0]+36.7,corner[1]-36.7,corner[1]+36.7),-7).map(project);
+      path(ctx,plate,"#41364c","#e5fa83",1.85);
+      for(let y=-50;y<50;y+=5) for(let x=-50;x<50;x+=5) {
+        const dx=split ? Math.sign(x+.5)*6.5 : 0;
+        const dy=split ? Math.sign(y+.5)*6.5 : 0;
+        const step=elevation(x+2.5,y+2.5);
+        const z=step*3.4;
+        points.push({x,y,dx,dy,z,shade:palette[step]});
+      }
+      points.sort((a,b)=>(a.x+a.dx)*.3+(a.y+a.dy)*.48-(b.x+b.dx)*.3-(b.y+b.dy)*.48);
+      for(const cell of points) {
+        const {x,y,dx,dy,z,shade}=cell, left=x+dx, top=y+dy;
+        const corners=box(left,left+5,top,top+5);
+        for(const [endA,endB] of [[1,2],[2,3]]) {
+          path(ctx,[...atZ([corners[endA],corners[endB]],z),...atZ([corners[endB],corners[endA]],-5)].map(project),
+            endA===1 ? "#5c417f" : "#775699");
+        }
+        path(ctx,atZ(corners,z).map(project),shade,"#947cb5",.38);
+      }
+      if (split) {
+        for (const [index,[x,y]] of [[-32,-32],[32,-32],[-32,32],[32,32]].entries()) {
+          const [tx,ty]=project([x,y,15+elevation(x,y)*3.4]);
+          ctx.fillStyle="#332145";
+          ctx.fillRect(tx-8,ty-10,16,16);
+          label(ctx,String(index+1),tx-3,ty+2,"#f4ffbb",10);
+        }
+      } else {
+        ctx.save();
+        ctx.setLineDash([4,4]);
+        path(ctx,atZ(box(-36.7,36.7,-36.7,36.7),8).map(project),null,"#e5fa83",1.45);
+        ctx.restore();
+      }
+      const caption=split ? "4 TILES × 150 MM" : "300 MM SITE / 220 MM BED";
+      label(ctx,caption,14,h-13,"#efffa8",10);
+    });
+  }
+
+  function joint(canvas,getType) {
+    return canvasView(canvas,(ctx,w,h)=>{
+      gridBackground(ctx,w,h);
+      const scale=Math.min(w/230,h/138);
+      ctx.translate(w/2,h*.44);
+      ctx.scale(scale,scale);
+      const mode=getType(), snap=mode==="snap", pressed=mode==="press";
+      const pink="#f18bbe", blue="#8acdde", ink="#231638", pale="#f8edfa", lime="#e8fb86";
+      const opening=snap ? 8 : pressed ? 8 : 15;
+      const profile=snap
+        ? [[-80,-8],[-39,-8],[-39,-15],[-31,-15],[-20,-7],[-20,7],[-31,15],[-39,15],[-39,8],[-80,8]]
+        : [[-80,-9],[-27,-9],[-20,-7],[-20,7],[-27,9],[-80,9]];
+      path(ctx,profile,pink,ink,1.2);
+      if (snap) {
+        path(ctx,[[20,-29],[87,-29],[87,-8],[56,-8],[56,-17],[44,-17],[44,-8],[20,-8]],blue,ink,1.2);
+        path(ctx,[[20,29],[87,29],[87,8],[56,8],[56,17],[44,17],[44,8],[20,8]],blue,ink,1.2);
+      } else {
+        path(ctx,box(20,87,-29,-opening),blue,ink,1.2);
+        path(ctx,box(20,87,opening,29),blue,ink,1.2);
+      }
+      path(ctx,[[-13,0],[11,0]],null,lime,2.2,false);
+      path(ctx,[[7,-4],[13,0],[7,4]],lime);
+      if (snap) {
+        path(ctx,[[50,-16],[50,-38],[69,-47]],null,pale,1,false);
+        label(ctx,"CATCH",69,-44,pale,9);
+      } else {
+        const color=pressed ? "#ffdaa2" : lime;
+        path(ctx,[[34,-opening],[34,opening]],null,color,1.2,false);
+        path(ctx,[[31,-opening+3],[34,-opening],[37,-opening+3]],null,color,1.2,false);
+        path(ctx,[[31,opening-3],[34,opening],[37,opening-3]],null,color,1.2,false);
+      }
+      label(ctx,"TAB",-70,53,pale,10);
+      label(ctx,snap ? "SNAP SOCKET" : pressed ? "SNUG SLOT" : "CLEARANCE SLOT",18,53,pale,10);
+    });
+  }
+
   function strength(canvas,getState) {
     return canvasView(canvas,(ctx,w,h) => {
       gridBackground(ctx,w,h);
@@ -509,5 +592,5 @@ const PrintArt = (() => {
     });
   }
 
-  return { sampleHeight, needsSupports, isSkinLayer, interactiveSpacer, previewSpacer, orbitView, canvasView, gridBackground, path, label, media, sampleLayer, settingIcon, strength, feedDiagram };
+  return { sampleHeight, needsSupports, isSkinLayer, interactiveSpacer, previewSpacer, orbitView, canvasView, gridBackground, path, label, media, sampleLayer, settingIcon, strength, feedDiagram, terrain, joint };
 })();
