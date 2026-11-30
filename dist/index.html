@@ -8,7 +8,7 @@
   <title>Dr. FixBoi®’s SAPL Print Lab</title>
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="apple-touch-icon" href="icon.png">
-  <link rel="stylesheet" href="styles.css?v=studio2">
+  <link rel="stylesheet" href="styles.css?v=studio3">
   <script src="models.js?v=studio2" defer></script>
   <script src="lessons.js?v=studio2" defer></script>
   <script src="quiz.js?v=studio2" defer></script>
@@ -391,15 +391,25 @@
             <p class="note">For side-by-side colours, or when a tested pause is unavailable, print the colours as separate pieces and assemble them.</p>
           </div>
         </div>
+        <aside class="pause-warning" aria-labelledby="pause-warning-title">
+          <span class="pause-alarm" aria-hidden="true">⏰</span>
+          <div>
+            <h4 id="pause-warning-title">Set an alarm. Come back and press Resume.</h4>
+            <p><strong>Your print won’t finish on its own.</strong> Set an alarm for the estimated colour-change time and check back regularly. When it pauses, swap the filament, clear the purge strand, and press Resume. Some printers cool down or cancel after a long wait.</p>
+            <p class="pause-joke">The whole print queue is waiting for your dramatic return.</p>
+          </div>
+        </aside>
       </div>
-      <aside class="pause-warning" aria-labelledby="pause-warning-title">
-        <span class="pause-alarm" aria-hidden="true">⏰</span>
-        <div>
-          <h4 id="pause-warning-title">Set an alarm. Come back and press Resume.</h4>
-          <p><strong>Your print won’t finish on its own.</strong> Set an alarm for the estimated colour-change time and check back regularly. When it pauses, swap the filament, clear the purge strand, and press Resume. Some printers cool down or cancel after a long wait.</p>
-          <p class="pause-joke">The whole print queue is waiting for your dramatic return.</p>
-        </div>
-      </aside>
+      <details class="colour-pause-reference"><summary>Where to put a pause</summary>
+        <dl class="pause-list">
+          <dt>UltiMaker Cura</dt><dd>Use Extensions › Post Processing › Modify G-Code › Add a script › Pause at Height. Staff select the tested pause method. Remove the script before exporting an unrelated job.</dd>
+          <dt>OrcaSlicer</dt><dd>Slice the plate, move the Preview layer slider to the change, and right-click the layer slider to look for Add Pause. Use the lab-approved printer preset.</dd>
+          <dt>Creality Print</dt><dd>In Preview, check the layer slider’s context menu for Add Pause or the lab-tested colour-change option. Versions and printer profiles differ. Verify that the pause and resume work on the printer with a short test job.</dd>
+          <dt>PrusaSlicer</dt><dd>Slice, select a layer, and click the orange + for a colour change (M600). Right-click the same + and choose Add pause print for a pause. Use only the option staff have verified for the exact Ender. Check the output on a short print before counting on either command.</dd>
+        </dl>
+        <p>A Filament Change command can be ignored on some firmware even when the slicer offers it. The same pause method may behave differently on the KE, S1, and 5 Pro.</p>
+        <a class="text-link" href="https://github.com/Ultimaker/Cura/blob/main/plugins/PostProcessingPlugin/scripts/PauseAtHeight.py">Cura pause reference</a> · <a class="text-link" href="https://help.prusa3d.com/article/insert-pause-or-custom-g-code-at-layer_120490">PrusaSlicer pause reference</a> · <a class="text-link" href="https://help.prusa3d.com/article/color-change_1687">PrusaSlicer colour change reference</a>
+      </details>
       <article class="window advanced-project" id="site-tiles" aria-labelledby="site-tiles-title">
         <div class="window-bar"><span>✦ &nbsp; ARCHITECTURE WORKFLOW</span></div>
         <div class="terrain-layout">
@@ -434,16 +444,6 @@
         </div>
       </article>
       <div class="advanced-notes">
-        <details><summary>Where to put a pause</summary>
-          <dl class="pause-list">
-            <dt>UltiMaker Cura</dt><dd>Use Extensions › Post Processing › Modify G-Code › Add a script › Pause at Height. Staff select the tested pause method. Remove the script before exporting an unrelated job.</dd>
-            <dt>OrcaSlicer</dt><dd>Slice the plate, move the Preview layer slider to the change, and right-click the layer slider to look for Add Pause. Use the lab-approved printer preset.</dd>
-            <dt>Creality Print</dt><dd>In Preview, check the layer slider’s context menu for Add Pause or the lab-tested colour-change option. Versions and printer profiles differ. Verify that the pause and resume work on the printer with a short test job.</dd>
-            <dt>PrusaSlicer</dt><dd>Slice, select a layer, and click the orange + for a colour change (M600). Right-click the same + and choose Add pause print for a pause. Use only the option staff have verified for the exact Ender. Check the output on a short print before counting on either command.</dd>
-          </dl>
-          <p>A Filament Change command can be ignored on some firmware even when the slicer offers it. The same pause method may behave differently on the KE, S1, and 5 Pro.</p>
-          <a class="text-link" href="https://github.com/Ultimaker/Cura/blob/main/plugins/PostProcessingPlugin/scripts/PauseAtHeight.py">Cura pause reference</a> · <a class="text-link" href="https://help.prusa3d.com/article/insert-pause-or-custom-g-code-at-layer_120490">PrusaSlicer pause reference</a> · <a class="text-link" href="https://help.prusa3d.com/article/color-change_1687">PrusaSlicer colour change reference</a>
-        </details>
         <details><summary>Use pins and glue for permanent joints</summary><p>Add separate alignment pins or a shallow tongue if two pieces need to line up. Check the dry fit on a flat surface. Leave room for adhesive and use a glue compatible with your filament.</p></details>
         <details><summary>Plan for strength and finish</summary><p>Orient thin or loaded parts so the main force runs along layers where practical. Keep an important face away from supports, and use a small test to check fit and surface quality. Save the slicer project so you can repeat the result on the same machine later.</p></details>
       </div>
