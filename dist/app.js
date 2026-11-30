@@ -75,8 +75,8 @@ function showSlicerStep(index) {
   workspace.querySelector(".workspace-prepare").classList.toggle("current",index < 4);
   workspace.querySelector(".workspace-preview").classList.toggle("current",index >= 4);
   workspace.querySelector(".workspace-layer").hidden = index < 4;
-  workspace.querySelector(".workspace-action").textContent = index >= 4
-    ? (activeSlicer === "cura" ? "Save to Disk" : "Export G-code") : (activeSlicer === "cura" ? "Slice" : "Slice plate");
+  const [slice,exportLabel] = {cura:["Slice","Save to Disk"],prusa:["Slice","Export"]}[activeSlicer] || ["Slice plate","Export G-code"];
+  workspace.querySelector(".workspace-action").textContent = index >= 4 ? exportLabel : slice;
   slicerView();
   byId("slicer-next").textContent = index === steps.length - 1 ? "Start again" : "Next step";
 }
@@ -88,6 +88,7 @@ function showSlicer(key, focus = false) {
   activeSlicer = key;
   const slicer = slicers[key];
   const cura = key === "cura";
+  const prusa = key === "prusa";
   selectButton(slicerTabs, selected, "aria-selected");
   slicerTabs.forEach(tab => { tab.tabIndex = tab === selected ? 0 : -1; });
   slicerPanel.setAttribute("aria-labelledby", selected.id);
@@ -97,14 +98,14 @@ function showSlicer(key, focus = false) {
     </div>
     <div id="step-detail" class="step-detail">
       <div id="slicer-workspace" class="slicer-workspace layout-${key}" aria-hidden="true">
-        <div class="workspace-top"><span class="workspace-open">＋ ${cura ? "Open file" : "Add model"}</span><div class="workspace-tabs"><span class="workspace-prepare">Prepare</span><span class="workspace-preview">Preview</span><span>${cura ? "Monitor" : "Device"}</span></div>${cura ? "" : '<span class="workspace-action"></span>'}</div>
+        <div class="workspace-top"><span class="workspace-open">＋ ${cura ? "Open file" : prusa ? "Add" : "Add model"}</span><div class="workspace-tabs"><span class="workspace-prepare">Prepare</span><span class="workspace-preview">Preview</span>${prusa ? "" : `<span>${cura ? "Monitor" : "Device"}</span>`}</div>${cura || prusa ? "" : '<span class="workspace-action"></span>'}</div>
         <div class="workspace-profiles">
           <div class="workspace-printer"><small>Printer</small><strong id="workspace-printer">${printers[printerSelect.value].name}</strong></div>
           <div><small>${cura ? "Material" : "Filament"}</small><strong>PLA</strong></div>
-          <div class="workspace-process"><small>${cura ? "Print settings" : "Process"}</small><strong>0.20 mm Standard</strong><span>Quality · ${cura ? "Infill" : "Strength"} · Support</span></div>
+          <div class="workspace-process"><small>${cura || prusa ? "Print settings" : "Process"}</small><strong>0.20 mm Standard</strong><span>${prusa ? "Perimeters · Infill · Supports" : `Quality · ${cura ? "Infill" : "Strength"} · Support`}</span></div>
         </div>
         <div class="workspace-plate"><span class="workspace-tools">Rotate · Scale</span><canvas id="step-visual" class="step-visual"></canvas><span class="workspace-layer" hidden>Layers <i aria-hidden="true"></i></span></div>
-        ${cura ? '<div class="workspace-footer"><span class="workspace-action"></span></div>' : ""}
+        ${cura || prusa ? '<div class="workspace-footer"><span class="workspace-action"></span></div>' : ""}
       </div>
       <div class="step-detail-body">
         <h3 id="step-title"></h3>
@@ -112,7 +113,7 @@ function showSlicer(key, focus = false) {
         <p id="step-description"></p>
         <p id="sample-download" hidden><a class="text-link" href="practice-arch.stl" download>Download the practice arch STL</a> <span aria-hidden="true">·</span> <a class="text-link" href="#file-formats">Compare file formats</a></p>
         <button type="button" id="slicer-next" class="button lime">Next step</button>
-        <a class="text-link slicer-source" href="${slicer.source}">Slicer documentation</a>
+        <div class="slicer-links"><a class="text-link" href="${slicer.download}">Download ${slicer.name}</a><a class="text-link" href="${slicer.source}">Slicer documentation</a></div>
       </div>
     </div>`;
   slicerView = PrintArt.previewArch(byId("step-visual"), () => ({flat:activeStep === 1,progress:activeStep === 4 ? .62 : 1}));
@@ -150,30 +151,37 @@ showSlicer("cura");
 showPrinter("ke");
 
 findAll(document, "[data-printer-art]").forEach(canvas => PrinterModels.thumbnail(canvas,canvas.dataset.printerArt));
+findAll(document, "[data-buyer-model]").forEach(canvas => {
+  PrinterModels.attach(canvas,canvas.nextElementSibling,null,() => ({key:canvas.dataset.buyerModel}));
+});
+findAll(document, "[data-feed-art]").forEach(canvas => PrintArt.feedDiagram(canvas,canvas.dataset.feedArt));
 PrintArt.interactiveArch(byId("hero-model"), byId("hero-orbit"), () => ({
   hero:true, flat:false, brim:false, supports:false, progress:1, count:120, view:"model"
 }));
 
-const controlIds = ["height", "infill", "walls", "orient", "supports", "brim", "layer-scrub"];
+const controlIds = ["height", "infill", "walls", "lab-example", "orient", "supports", "brim", "layer-scrub"];
 const fields = Object.fromEntries(controlIds.map(id => [id, byId(id)]));
-const viewButtons = findAll(document, "[data-view]");
-let previewMode = "model";
+let hasOpenedLabPreview=false;
 const labDemo = byId("lab-demo");
 const labStageButtons = findAll(labDemo,"[data-lab-stage]");
 
 function setLabStage(stage) {
   labDemo.dataset.stage=stage;
+  if(stage==="preview" && !hasOpenedLabPreview){
+    scrub.value=Math.ceil(lastCount*.65);
+    hasOpenedLabPreview=true;
+  }
   selectButton(labStageButtons,labStageButtons.find(button => button.dataset.labStage === stage));
   showLab();
 }
 
 function getLabSettings() {
-  const layout = fields.orient.value;
+  const layout = fields.orient.value, example=fields["lab-example"].value;
   const heightMM = Number(fields.height.value) / 100;
-  const count = Math.ceil(PrintArt.archHeight(layout) / heightMM);
+  const count = Math.ceil(PrintArt.sampleHeight(example,layout) / heightMM);
   const preview = labDemo.dataset.stage === "preview";
   return {
-    layout,heightMM,count,prepare:!preview,view:preview ? previewMode : "model",
+    example,layout,heightMM,count,prepare:!preview,toolpaths:preview,
     progress:preview ? Number(fields["layer-scrub"].value)/count : 1,
     brim:preview && fields.brim.checked,supports:preview && fields.supports.checked,
     infill:Number(fields.infill.value), walls:Number(fields.walls.value)
@@ -191,22 +199,27 @@ function showLab() {
   fields["layer-scrub"].setAttribute("aria-valuetext", "Layer " + layer + " of " + settings.count);
   fields.height.setAttribute("aria-valuetext", settings.heightMM.toFixed(2) + " millimeters");
   fields.infill.setAttribute("aria-valuetext", settings.infill + " percent");
-  byId("lab-orbit").hidden = settings.view === "layer";
-  const orientationNotes = {
-    upright:"Upright on two feet.",
-    flat:"Broad face on the plate.",
-    inverted:"Crown on the plate. Both feet point up.",
-    split:"Two halves lie on their flat cut faces."
-  };
-  byId("lab-support-result").textContent = PrintWorkshop.supportResult(settings.layout,fields.supports.checked);
-  byId("lab-summary").textContent = [
-    orientationNotes[settings.layout],
-    fields.brim.checked ? "Brim enabled." : "Brim off."
-  ].join(" ");
+  const {layout,example,toolpaths,walls,infill,count}=settings;
+  const notes=example==="spacer"
+    ? {upright:"Spacer on a wide rim.",flat:"Spacer on its side.",inverted:"Spacer upside down.",split:"Two spacer halves with their wide rims down."}
+    : {upright:"Arch on two feet.",flat:"Arch on its broad face.",inverted:"Arch upside down with the crown on the plate."};
+  const skin=PrintArt.isSkinLayer(Number(layer),count);
+  const sliceNote=toolpaths ? (skin ? "Solid skin covers the infill at this layer." : `${walls} ${walls===1 ? "wall" : "walls"}, ${infill}% infill.`) : "";
+  byId("lab-support-result").textContent=PrintWorkshop.supportResult(layout,fields.supports.checked,example);
+  byId("lab-summary").textContent=[notes[layout],sliceNote,fields.brim.checked ? "Brim enabled." : ""].filter(Boolean).join(" ");
   redrawLab();
 }
 
-function applySupportLayout(layout,enabled) {
+function updateLabLayoutOptions() {
+  const spacer=fields["lab-example"].value==="spacer";
+  fields.orient.querySelector('[value="flat"]').textContent=spacer ? "On its side" : "On its back";
+  fields.orient.querySelector('[value="split"]').disabled=!spacer;
+  if(!spacer && fields.orient.value==="split") fields.orient.value="upright";
+}
+
+function applySupportLayout(layout,enabled,example) {
+  fields["lab-example"].value=example;
+  updateLabLayoutOptions();
   fields.orient.value=layout;
   fields.supports.checked=enabled;
   fields.orient.dispatchEvent(new Event("input"));
@@ -216,20 +229,16 @@ function applySupportLayout(layout,enabled) {
 const scrub = fields["layer-scrub"];
 let lastCount = Number(scrub.max);
 Object.values(fields).forEach(field => field.addEventListener("input", () => {
-  const { count } = getLabSettings();
+  if(field===fields["lab-example"]) updateLabLayoutOptions();
+  const {count,toolpaths}=getLabSettings();
   if (count !== lastCount) {
     const portion = Number(scrub.value) / lastCount;
     scrub.max = count;
     scrub.value = Math.max(1, Math.round(portion * count));
     lastCount = count;
   }
-  showLab();
-}));
-viewButtons.forEach(button => button.addEventListener("click", () => {
-  previewMode = button.dataset.view;
-  selectButton(viewButtons, button);
-  if (previewMode === "layer" && Number(scrub.value) === lastCount) {
-    scrub.value = Math.ceil(lastCount * .60);
+  if(toolpaths && (field===fields.infill || field===fields.walls) && PrintArt.isSkinLayer(Number(scrub.value),count)) {
+    scrub.value=Math.ceil(count*.65);
   }
   showLab();
 }));
@@ -239,14 +248,15 @@ byId("lab-reset").addEventListener("click", () => {
   fields.height.value = 20;
   fields.infill.value = 15;
   fields.walls.value = 2;
+  fields["lab-example"].value="arch";
   fields.orient.value = "upright";
+  updateLabLayoutOptions();
   fields.supports.checked = false;
   fields.brim.checked = false;
   lastCount = 120;
   scrub.max = lastCount;
   scrub.value = lastCount;
-  previewMode = "model";
-  selectButton(viewButtons, viewButtons[0]);
+  hasOpenedLabPreview=false;
   setLabStage("prepare");
 });
 showLab();
@@ -322,6 +332,23 @@ quizContent.addEventListener("click", event => {
     showQuiz(true);
   }
 });
+const sidebarToggle=byId("sidebar-toggle");
+function setSidebar(open) {
+  document.body.classList.toggle("sidebar-open",open);
+  sidebarToggle.setAttribute("aria-expanded",String(open));
+  sidebarToggle.setAttribute("aria-label",open ? "Close guide navigation" : "Open guide navigation");
+}
+sidebarToggle.addEventListener("click",() => setSidebar(sidebarToggle.getAttribute("aria-expanded")!=="true"));
+byId("guide-sidebar").addEventListener("click",event => {
+  if(event.target.closest("a")) setSidebar(false);
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape" && sidebarToggle.getAttribute("aria-expanded")==="true" && !byId("quiz").open) {
+    setSidebar(false);
+    sidebarToggle.focus();
+  }
+});
+
 const quizDialog = byId("quiz");
 byId("quiz-open").addEventListener("click",() => quizDialog.showModal());
 byId("quiz-close").addEventListener("click",() => quizDialog.close());
