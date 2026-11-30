@@ -1,7 +1,7 @@
 "use strict";
 
 const PrinterModels = (() => {
-  const {path, label, gridBackground, orbitView} = PrintArt;
+  const {path, label, gridBackground, orbitView, canvasView} = PrintArt;
   const shell = [269, 18, 39], frame = [270, 18, 47], bed = [278, 17, 55];
   const metal = [258, 16, 65], cyan = [193, 64, 54], purple = [290, 42, 54], blue = [226, 68, 57];
 
@@ -43,7 +43,7 @@ const PrinterModels = (() => {
         for (const x of [-63,56]) addBox(x,-50,z,7,100,8,frame);
       }
       for (const x of [-63,56]) for (const y of [-57,50]) addBox(x,y,13,7,7,140,frame);
-      addBox(-55,-41,7,101,73,18,shell);
+      addBox(-55,14,7,110,40,18,shell);
       addBox(-49,-44,63,98,88,5,bed);
       addCylinder([0,-47,83],125,2.1,"z",metal);
       for (const x of [-27,27]) addCylinder([x,-45,81],128,1.5,"z",frame);
@@ -60,7 +60,8 @@ const PrinterModels = (() => {
       }
       addBox(-61,-18,163,122,10,8,frame);
       addBox(-58,-12,113,116,8,7,isKE ? metal : frame);
-      if (!isKE) addBox(-19,-18,168,16,5,21,frame);
+      addBox(isKE ? -9 : -15,-21,169,11,5,isKE ? 32 : 23,frame);
+      addBox(isKE ? -9 : -15,-19,173,11,.15,isKE ? 22 : 13,metal);
     }
 
     const head = isCube ? [6,24,142] : isKE ? [6,4,107] : [-9,4,106];
@@ -71,7 +72,7 @@ const PrinterModels = (() => {
     addCylinder([hx,hy,hz-17],6,2.7,"z",[34,64,59]);
     if (!isCube) addBox(hx+6,hy+2,hz+8,6,6,3,metal);
 
-    const spool = isCube ? [80,-37,109] : [3,-11,192];
+    const spool = isCube ? [76,-48,55] : [isKE ? -3 : -9,-11,isKE ? 202 : 194];
     const [sx,sy,sz] = spool;
     addCylinder(spool,16,15,"y",[322,61,55]);
     for (const offset of [-9,9]) addCylinder([sx,sy+offset,sz],3.5,20,"y",frame);
@@ -86,20 +87,24 @@ const PrinterModels = (() => {
     addBox(dx-10,dy+1,dz-5,isKE ? 22 : 17,1.2,screenHeight,housing);
     if (!isKE) addCylinder([dx+11,dy+2,dz+2],4,3.7,"y",metal);
 
+    const slot = isCube ? [45,55,16] : isKE ? [dx+15,dy,22] : [-46,54,12];
+    if (isKE) addBox(slot[0]-.15,slot[1]-2,slot[2]-3,.3,5,6,metal);
+    else addBox(slot[0]-(isCube ? 3 : 5.6),slot[1]-.18,slot[2]-.45,isCube ? 6 : 11.2,.33,.9,shell);
+
     const inlet = isCube ? [64,-45,140] : [hx,hy,hz+12];
     const nozzle = [hx,hy,hz-20];
     const route = isCube
       ? [[sx+9,sy,sz+9],inlet,[57,-42,157],[43,-32,171],[27,-8,176],[hx,hy,hz+19],nozzle]
       : [[sx+13,sy+1,sz-8],sensor,[hx-3,hy+1,hz+24],inlet,nozzle];
     const tube = isCube ? route.slice(1,-1) : [];
-    const points = {spool, sensor, inlet, nozzle, screen:display, tube:isCube ? route[3] : null};
+    const points = {spool, sensor, inlet, nozzle, screen:display, slot, tube:isCube ? route[3] : null};
     return {faces, route, tube, points, floor:-4, center:isCube ? [6,0,82] : [0,0,106]};
   }
 
   const models = Object.fromEntries(["ke","s1","e5"].map(key => [key,makePrinter(key)]));
 
-  function drawPrinter(ctx,w,h,angle,pitch,key,part) {
-    gridBackground(ctx,w,h);
+  function drawPrinter(ctx,w,h,angle,pitch,key,part,thumbnail=false) {
+    if (!thumbnail) gridBackground(ctx,w,h);
     const model = models[key];
     const scale = Math.min(w/199,h/(key === "e5" ? 225 : 261));
     const c = Math.cos(angle), s = Math.sin(angle), up = Math.cos(pitch), side = Math.sin(pitch);
@@ -128,11 +133,13 @@ const PrinterModels = (() => {
 
     ctx.lineJoin = "round";
     if (model.tube.length) path(ctx,model.tube.map(project),null,"#c2b5d3",4,false);
-    const route = model.route.map(project);
-    ctx.setLineDash([4,4]);
-    path(ctx,route,null,"#291437",4,false);
-    path(ctx,route,null,"#e5fa83",2,false);
-    ctx.setLineDash([]);
+    if (!thumbnail && part !== "slot") {
+      const route = model.route.map(project);
+      ctx.setLineDash([4,4]);
+      path(ctx,route,null,"#291437",4,false);
+      path(ctx,route,null,"#e5fa83",2,false);
+      ctx.setLineDash([]);
+    }
 
     const pin = model.points[part];
     if (pin) {
@@ -149,15 +156,28 @@ const PrinterModels = (() => {
       ctx.fillStyle="#e5fa83";
       ctx.fill();
     }
-    label(ctx,"3D STOCK LAYOUT",12,19,"#e6d4f6");
+    if (!thumbnail) label(ctx,part === "slot" ? "FILE SLOT" : "3D STOCK LAYOUT",12,19,"#e6d4f6");
+  }
+
+  function render(canvas,ctx,w,h,key,part,yaw,elevation,thumbnail) {
+    const drawn=PrinterStudio.draw(ctx,w,h,key,part,yaw,elevation,thumbnail);
+    canvas.dataset.renderer=drawn ? "webgl" : "canvas";
+    if (!drawn) drawPrinter(ctx,w,h,yaw,elevation,key,part,thumbnail);
   }
 
   function attach(canvas,rotate,reset,getState) {
-    return orbitView(canvas,rotate,(ctx,w,h,angle,pitch) => {
-      const {key,part} = getState();
-      drawPrinter(ctx,w,h,angle,pitch,key,part);
-    }, {yaw:.45,elevation:.49,resetButton:reset});
+    return orbitView(canvas,rotate,(ctx,w,h,yaw,elevation) => {
+      const {key,part}=getState();
+      render(canvas,ctx,w,h,key,part,yaw,elevation,false);
+    }, {resetButton:reset,getHome:() => {
+      const {key,part}=getState();
+      return [PrinterStudio.angle(key,part),part === "slot" ? .22 : .40];
+    }});
   }
 
-  return {attach};
+  function thumbnail(canvas,key) {
+    canvasView(canvas,(ctx,w,h) => render(canvas,ctx,w,h,key,null,PrinterStudio.angle(key),.37,true));
+  }
+
+  return {attach,thumbnail};
 })();

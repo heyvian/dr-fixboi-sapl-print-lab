@@ -1,14 +1,14 @@
 "use strict";
 
 const PrintWorkshop = (() => {
-  const spool = ["spool","Spool","Hang the spool so it unwinds freely. Hold the loose end, straighten the first few centimetres, and trim the tip at an angle. Keep it from slipping under another turn."];
+  const spool = ["spool","Spool","Place the spool on its holder so it unwinds freely. Hold the loose end, straighten the first few centimetres, and trim the tip at an angle. Keep it from slipping under another turn."];
   const secure = ["spool","Secure the spool","Pull the loose end back through the filament path. Tuck it into the hole on the spool rim or clip it to keep it from tangling. Load the next spool, or use Cooldown when you’re finished. The nozzle takes time to cool."];
   const filament = {
     ke: {
       sensor:"Built-in runout sensor near the spool. Feed the filament through it on its way to the print head.",
       photo:"https://www.creality.com/products/creality-ender-3-v3-ke",
       load:[
-        spool,
+        ["spool","Top-mounted holder",spool[2]],
         ["sensor","Runout sensor","Guide the tip through the small sensor near the top. At the print head, gently press the feed lever and insert the tip far enough for the extruder gears to catch."],
         ["screen","Warm up and feed","On the touchscreen, open Prepare, then Extrude/Retract. Confirm the load temperature shown is suitable for the spool. Tap Extrude. The head heats up before the motor feeds filament."],
         ["nozzle","Check the strand","Look for a steady strand in the new colour. Keep your hands clear of the hot nozzle and use the lab’s approved tool to clear loose plastic. If the motor clicks or nothing comes out, stop and tell staff."]
@@ -60,56 +60,89 @@ const PrintWorkshop = (() => {
   ];
 
   const strategies = {
-    upright: ["Look under the arch","The feet sit on the plate, but the roof turns nearly horizontal. The last few rows have very little plastic below them. A shorter opening might bridge if both ends anchor it. Test that span first.","Upright · check the roof of the opening"],
-    flat: ["Rotate onto a broad face","The arch gets a larger first layer. Its opening now runs straight up through the print, so there’s no roof to build over an empty gap. Use Preview to confirm the footprint.","On its back · no scaffold in this orientation"],
-    scaffold: ["Support the roof when it has to stay upright","The blue material is temporary. Keep it under the arch roof and leave enough access to remove it after cooling. Preview contact points before exporting.","Upright · with removable scaffolding"]
+    upright: ["Check the roof of the opening","The arch sits on its feet. As the roof approaches horizontal, new lines have little plastic underneath. Keep Generate supports on to see the blue scaffold under the roof.","Upright arch"],
+    flat: ["Lay it on its back","One broad face touches the plate. The opening goes straight through every layer, so each one can sit on the layer below.","Arch laid on its back"],
+    inverted: ["Turn it upside down","The flat crown goes on the plate. As the two legs rise, the gap between them opens upward. There’s no roof left to print across the gap.","Upside-down arch"],
+    split: ["Split it into two pieces","This demo cuts the arch through its thickness and lays both cut faces on the plate. Each half prints flat. Plan for a seam when you join them.","Two arch halves on their flat cut faces"]
   };
 
-  function mount({printers,onPrinterChange}) {
+  function supportResult(layout,enabled) {
+    if (!enabled) return PrintArt.needsSupports(layout) ? "Supports off. Check the overhang before printing." : "Supports off.";
+    return PrintArt.needsSupports(layout) ? "Supports enabled. Scaffolding is generated under the arch." : "Supports enabled. This layout needs none.";
+  }
+
+  function mount({printers,onPrinterChange,onLayoutChange,onSlicerChange}) {
     const el = id => document.getElementById(id);
     const printerSelect = el("filament-printer"), settingsSelect = el("settings-slicer");
     const modeOptions = Array.from(el("filament-modes").querySelectorAll("button"));
     const stepOptions = el("filament-steps"), strategyOptions = el("support-options");
-    const colourSlider = el("colour-layer");
-    let key = "ke", mode = "load", stepIndex = 0, strategy = "flat";
+    const colourSlider = el("colour-layer"), supportEnabled = el("support-demo-enabled");
+    const colourDemo=el("colour-demo"), colourSelect=el("colour-slicer"), pausePanel=el("pause-panel");
+    const colourTabs=Array.from(colourDemo.querySelectorAll("[data-colour-stage]"));
+    let currentSlicer="cura", pauseStep=-1, pauseLayer=0, pauseAction="Pause";
+    let key = "ke", mode = "load", stepIndex = 0, strategy = "flat", force="along";
+
+    function steps() {
+      if (mode !== "media") return filament[key][mode];
+      const printer=printers[key];
+      return [["slot",key==="ke" ? "USB-A ports" : printer.media + " slot",printer.orientation]];
+    }
 
     function mark(buttons, active) {
       for (const button of buttons) button.setAttribute("aria-pressed",String(button === active));
     }
 
     const drawPrinter = PrinterModels.attach(el("printer-model"),el("printer-orbit"),el("printer-reset"),() => ({
-      key,part:filament[key][mode][stepIndex][0]
+      key,part:steps()[stepIndex][0]
     }));
+    const strengthOptions=el("strength-options");
+    const drawStrength=PrintArt.tensile(el("strength-model"),() => force);
+    function showStrength() {
+      el("strength-result").textContent=force==="along"
+        ? "Pull along the layers and the load runs through continuous strands. This is usually stronger in tension."
+        : "Pull across the layers and the load tries to peel apart the joins between them. The part can split there first.";
+      drawStrength();
+    }
+    strengthOptions.addEventListener("click",event => {
+      const button=event.target.closest("[data-force]");
+      if (!button) return;
+      force=button.dataset.force;
+      mark(strengthOptions.children,button);
+      showStrength();
+    });
     const drawStrategy = PrintArt.previewArch(el("support-model"),() => ({
-      flat:strategy === "flat",supports:strategy === "scaffold"
+      layout:strategy,supports:supportEnabled.checked
     }));
     const drawColour = PrintArt.previewArch(el("colour-model"),() => ({
-      swapAt:(Number(colourSlider.value)-1)/120
+      prepare:colourDemo.dataset.stage==="prepare",
+      swapAt:colourDemo.dataset.stage==="preview" && pauseLayer ? (pauseLayer-1)/120 : undefined
     }));
 
-    function showStep(index) {
+    function showStep(index,resetView=false) {
       stepIndex = index;
-      const [,title,body] = filament[key][mode][index];
+      const [,title,body] = steps()[index];
       el("model-highlight").textContent = "Highlighted · " + title;
       el("printer-model").setAttribute("aria-label",printers[key].name + " stock printer model. " + title + " highlighted.");
       el("filament-step-title").textContent = title;
       el("filament-step-body").textContent = body;
       mark(stepOptions.children,stepOptions.children[index]);
-      drawPrinter();
+      if (resetView) drawPrinter.reset?.(); else drawPrinter();
     }
 
-    function showMode(nextMode) {
+    function showMode(nextMode,forceReset=false) {
+      const resetView=forceReset || nextMode==="media" || mode==="media";
       mode = nextMode;
       mark(modeOptions,modeOptions.find(button => button.dataset.filamentMode === mode));
-      stepOptions.innerHTML = filament[key][mode].map(([,title], index) => `
+      stepOptions.hidden = mode==="media";
+      stepOptions.innerHTML = steps().map(([,title], index) => `
         <button class="step-button" type="button" data-filament-step="${index}"><span aria-hidden="true">${index+1}</span>${title}</button>`).join("");
-      showStep(0);
+      showStep(0,resetView);
     }
 
     function showPrinter(printerKey) {
       if (key !== printerKey) {
         key = printerKey;
-        showMode(mode);
+        showMode(mode,true);
       }
       printerSelect.value = key;
       el("sensor-note").textContent = filament[key].sensor;
@@ -118,7 +151,29 @@ const PrintWorkshop = (() => {
     }
 
     function showSlicer(slicerKey) {
-      settingsSelect.value = slicerKey;
+      if (currentSlicer!==slicerKey) {
+        pauseStep=-1;
+        pauseLayer=0;
+      }
+      currentSlicer=slicerKey;
+      settingsSelect.value=slicerKey;
+      colourSelect.value=slicerKey;
+      colourDemo.dataset.slicer=slicerKey;
+      const lab=el("lab-demo");
+      lab.dataset.slicer=slicerKey;
+      const isCura=slicerKey==="cura";
+      const sliceLabel=isCura ? "Slice" : "Slice plate";
+      el("lab-slice").textContent=sliceLabel;
+      el("colour-slice").textContent=sliceLabel;
+      lab.querySelector(isCura ? ".lab-display" : ".demo-appbar").append(el("lab-slice"));
+      colourDemo.querySelector(isCura ? ".colour-view" : ".demo-appbar").append(el("colour-slice"));
+      el("pause-extensions").parentElement.hidden=!isCura;
+      el("pause-layer-menu").hidden=isCura;
+      el("colour-guide").textContent=isCura
+        ? "Click Extensions and follow the menu to Pause at Height. Use the layer number shown on the right."
+        : "Right-click the + on the layer slider and choose Add Pause. In this guide, you can also tap + to open the menu.";
+      renderPausePanel();
+      showColour();
       const rendered = settings.map(([name,body,cura,other]) => `<div><dt>${name}</dt><dd><span class="setting-path">${slicerKey === "cura" ? cura : other}</span>${body}</dd></div>`);
       el("settings-list").innerHTML = rendered.join("");
     }
@@ -128,18 +183,98 @@ const PrintWorkshop = (() => {
       el("support-step-title").textContent = title;
       el("support-step-body").textContent = body;
       el("support-caption").textContent = caption;
+      el("strategy-result").textContent = supportResult(strategy,supportEnabled.checked);
       el("support-model").setAttribute("aria-label",caption);
       drawStrategy();
     }
 
     function showColour() {
-      const layer = Number(colourSlider.value);
-      const height = (layer * .2).toFixed(1);
-      el("colour-readout").value = String(layer);
-      el("colour-summary").textContent = `Pink through layer ${layer-1}. Mint begins on layer ${layer} (${height} mm in this 0.20 mm layer demo).`;
+      const layer=Number(colourSlider.value);
+      const height=(layer*.2).toFixed(1);
+      el("colour-readout").value=String(layer);
       colourSlider.setAttribute("aria-valuetext",`Layer ${layer}, ${height} millimeters`);
+      const selected=`Layer ${layer} selected (${height} mm).`;
+      const description=pauseLayer
+        ? `${pauseAction} set before layer ${pauseLayer}. Pink through layer ${pauseLayer-1}. Mint begins on layer ${pauseLayer}.`
+        : "Choose where the new colour begins, then add the pause.";
+      el("colour-summary").textContent=colourDemo.dataset.stage==="preview" ? selected+" "+description : "";
       drawColour();
     }
+
+    const curaMenu=["Post Processing","Modify G-Code","Add a script"];
+    const pauseButton=(action,label) => `<button type="button" data-pause-action="${action}">${label}</button>`;
+
+    function renderPausePanel(focus=false) {
+      pausePanel.hidden=pauseStep<0;
+      if (pauseStep<0) {
+        pausePanel.replaceChildren();
+        return;
+      }
+      const isCura=currentSlicer==="cura";
+      if (!isCura) {
+        pausePanel.innerHTML=`<strong>Layer ${colourSlider.value}</strong>${pauseButton("save","Add Pause")}${pauseButton("filament","Change Filament (if available)")}`;
+      } else if (pauseStep<curaMenu.length) {
+        const path=["Extensions",...curaMenu.slice(0,pauseStep)];
+        pausePanel.innerHTML=`<p>${path.join(" › ")}</p>${pauseButton("next",curaMenu[pauseStep])}`;
+      } else if (pauseStep===curaMenu.length) {
+        pausePanel.innerHTML=`<strong>Post Processing Scripts</strong>${pauseButton("method","Pause at Height")}${pauseButton("method-filament","Filament Change")}`;
+      } else {
+        pausePanel.innerHTML=`<strong>${pauseAction==="Pause" ? "Pause at Height" : "Filament Change"}</strong><p>Layer Number · <strong>${colourSlider.value}</strong></p><p>Use the lab-tested pause method for this printer.</p>${pauseButton("save","Close and apply")}`;
+      }
+      if (pauseLayer) pausePanel.insertAdjacentHTML("beforeend",pauseButton("remove","Remove the existing pause"));
+      if (focus) pausePanel.querySelector("button")?.focus();
+    }
+
+    function setColourStage(stage) {
+      colourDemo.dataset.stage=stage;
+      mark(colourTabs,colourTabs.find(button=>button.dataset.colourStage===stage));
+      if (stage==="prepare") {
+        pauseStep=-1;
+        renderPausePanel();
+      }
+      showColour();
+    }
+
+    function openPauseMenu() {
+      pauseStep=0;
+      renderPausePanel(true);
+    }
+
+    function focusPauseTrigger() {
+      el(currentSlicer==="cura" ? "pause-extensions" : "pause-layer-menu").focus();
+    }
+
+    pausePanel.addEventListener("click",event => {
+      const button=event.target.closest("[data-pause-action]");
+      if (!button) return;
+      const action=button.dataset.pauseAction;
+      if (action==="next") pauseStep++;
+      if (action.startsWith("method")) {
+        pauseAction=action==="method" ? "Pause" : "Filament change";
+        pauseStep=curaMenu.length+1;
+      }
+      if (action==="remove") {
+        pauseLayer=0;
+        pauseStep=-1;
+      } else if (action==="save" || action==="filament") {
+        if (currentSlicer!=="cura") pauseAction=action==="filament" ? "Filament change" : "Pause";
+        pauseLayer=Number(colourSlider.value);
+        pauseStep=-1;
+      }
+      renderPausePanel(true);
+      showColour();
+      if (pauseStep<0) focusPauseTrigger();
+    });
+    el("pause-extensions").addEventListener("click",openPauseMenu);
+    el("pause-layer-menu").addEventListener("click",openPauseMenu);
+    el("pause-layer-menu").parentElement.addEventListener("contextmenu",event => {
+      if (currentSlicer==="cura") return;
+      event.preventDefault();
+      openPauseMenu();
+    });
+    colourTabs.forEach(button=>button.addEventListener("click",()=>setColourStage(button.dataset.colourStage)));
+    el("colour-slice").addEventListener("click",()=>setColourStage("preview"));
+    colourSelect.addEventListener("change",()=>onSlicerChange(colourSelect.value));
 
     printerSelect.addEventListener("change",() => onPrinterChange(printerSelect.value));
     el("filament-modes").addEventListener("click",event => {
@@ -150,7 +285,7 @@ const PrintWorkshop = (() => {
       const button = event.target.closest("[data-filament-step]");
       if (button) showStep(Number(button.dataset.filamentStep));
     });
-    settingsSelect.addEventListener("change",() => showSlicer(settingsSelect.value));
+    settingsSelect.addEventListener("change",() => onSlicerChange(settingsSelect.value));
     strategyOptions.addEventListener("click",event => {
       const button = event.target.closest("[data-strategy]");
       if (!button) return;
@@ -158,12 +293,15 @@ const PrintWorkshop = (() => {
       mark(strategyOptions.children,button);
       showStrategy();
     });
-    colourSlider.addEventListener("input",showColour);
+    supportEnabled.addEventListener("change",showStrategy);
+    el("strategy-to-lab").addEventListener("click",() => onLayoutChange(strategy,supportEnabled.checked));
+    colourSlider.addEventListener("input",() => { showColour(); renderPausePanel(); });
     showMode(mode);
     showStrategy();
+    showStrength();
     showColour();
-    return {showPrinter,showSlicer};
+    return {showPrinter,showSlicer,showPort:() => showMode("media",true)};
   }
 
-  return {mount};
+  return {mount,supportResult};
 })();

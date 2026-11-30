@@ -27,6 +27,7 @@ function showPrinter(key) {
       <div>
         <h3 id="printer-guide-title">${printer.title}</h3>
         <p>${printer.intro}</p><p class="machine-spec"><strong>Build volume</strong> ${printer.volume} mm</p>
+        <p>Check that the right filament is loaded before starting. <a class="text-link" href="#filament">Load or switch filament</a></p>
         <ol class="steps">${printer.steps.map(([heading, text]) => `<li><strong>${heading}</strong> ${text}</li>`).join("")}</ol>
         <p class="note"><strong>File missing?</strong> Check for a real .gcode file with a short, simple name at the top level of the drive or card. Try a lab-approved spare before asking staff about formatting.</p>
         <a class="text-link" href="#slicers">Slice for this printer</a>
@@ -38,7 +39,8 @@ function showPrinter(key) {
       <div class="printer-hardware"><figure class="media-figure">
         <canvas id="media-diagram" aria-hidden="true"></canvas>
         <figcaption><strong>${printer.media}</strong>${printer.orientation}
-          ${key !== "ke" ? `<div class="media-alert"><span class="media-alert-icon" aria-hidden="true">!</span><div><strong>If you need a hammer, something’s wrong.</strong><p>If it resists, stop. Recheck the slot markings and card orientation before trying again.</p></div></div>` : ""}
+          <a class="text-link show-port" href="#filament" data-show-port>Show ${key === "ke" ? "USB ports" : "card slot"} on the 3D printer</a>
+          ${key !== "ke" ? `<div class="media-alert"><span class="media-alert-icon" aria-hidden="true">!</span><div><strong>If you're feeling it grind, it's probably time to stop pushing.</strong><p>If it resists, stop. Recheck the slot markings and card orientation before trying again.</p></div></div>` : ""}
         </figcaption>
       </figure><div id="printer-controls" class="screen-practice"></div></div>
     </div>`;
@@ -101,14 +103,14 @@ function showSlicer(key, focus = false) {
           <div><small>${cura ? "Material" : "Filament"}</small><strong>PLA</strong></div>
           <div class="workspace-process"><small>${cura ? "Print settings" : "Process"}</small><strong>0.20 mm Standard</strong><span>Quality · ${cura ? "Infill" : "Strength"} · Support</span></div>
         </div>
-        <div class="workspace-plate"><span class="workspace-tools">Rotate · Scale</span><canvas id="step-visual" class="step-visual"></canvas><span class="workspace-layer" hidden>Layers</span></div>
+        <div class="workspace-plate"><span class="workspace-tools">Rotate · Scale</span><canvas id="step-visual" class="step-visual"></canvas><span class="workspace-layer" hidden>Layers <i aria-hidden="true"></i></span></div>
         ${cura ? '<div class="workspace-footer"><span class="workspace-action"></span></div>' : ""}
       </div>
       <div class="step-detail-body">
         <h3 id="step-title"></h3>
         <p id="step-menu" class="step-menu"></p>
         <p id="step-description"></p>
-        <p id="sample-download" hidden><a class="text-link" href="practice-arch.stl" download>Download the practice arch STL</a></p>
+        <p id="sample-download" hidden><a class="text-link" href="practice-arch.stl" download>Download the practice arch STL</a> <span aria-hidden="true">·</span> <a class="text-link" href="#file-formats">Compare file formats</a></p>
         <button type="button" id="slicer-next" class="button lime">Next step</button>
         <a class="text-link slicer-source" href="${slicer.source}">Slicer documentation</a>
       </div>
@@ -140,11 +142,14 @@ slicerPanel.addEventListener("click", event => {
   if (button) showSlicerStep(Number(button.dataset.step));
 });
 
-const workshop = PrintWorkshop.mount({printers, onPrinterChange:showPrinter});
+const workshop = PrintWorkshop.mount({printers,onPrinterChange:showPrinter,onLayoutChange:applySupportLayout,onSlicerChange:showSlicer});
+byId("printer-guide").addEventListener("click",event => {
+  if (event.target.closest("[data-show-port]")) workshop.showPort();
+});
 showSlicer("cura");
 showPrinter("ke");
 
-findAll(document, "[data-printer-art]").forEach(canvas => PrintArt.printer(canvas, canvas.dataset.printerArt));
+findAll(document, "[data-printer-art]").forEach(canvas => PrinterModels.thumbnail(canvas,canvas.dataset.printerArt));
 PrintArt.interactiveArch(byId("hero-model"), byId("hero-orbit"), () => ({
   hero:true, flat:false, brim:false, supports:false, progress:1, count:120, view:"model"
 }));
@@ -153,14 +158,24 @@ const controlIds = ["height", "infill", "walls", "orient", "supports", "brim", "
 const fields = Object.fromEntries(controlIds.map(id => [id, byId(id)]));
 const viewButtons = findAll(document, "[data-view]");
 let previewMode = "model";
+const labDemo = byId("lab-demo");
+const labStageButtons = findAll(labDemo,"[data-lab-stage]");
+
+function setLabStage(stage) {
+  labDemo.dataset.stage=stage;
+  selectButton(labStageButtons,labStageButtons.find(button => button.dataset.labStage === stage));
+  showLab();
+}
 
 function getLabSettings() {
-  const flat = fields.orient.value === "flat";
+  const layout = fields.orient.value;
   const heightMM = Number(fields.height.value) / 100;
-  const count = Math.ceil((flat ? 16.5 : 24) / heightMM);
+  const count = Math.ceil(PrintArt.archHeight(layout) / heightMM);
+  const preview = labDemo.dataset.stage === "preview";
   return {
-    flat, heightMM, count, view:previewMode, progress:Number(fields["layer-scrub"].value)/count,
-    brim:fields.brim.checked, supports:fields.supports.checked,
+    layout,heightMM,count,prepare:!preview,view:preview ? previewMode : "model",
+    progress:preview ? Number(fields["layer-scrub"].value)/count : 1,
+    brim:preview && fields.brim.checked,supports:preview && fields.supports.checked,
     infill:Number(fields.infill.value), walls:Number(fields.walls.value)
   };
 }
@@ -176,13 +191,26 @@ function showLab() {
   fields["layer-scrub"].setAttribute("aria-valuetext", "Layer " + layer + " of " + settings.count);
   fields.height.setAttribute("aria-valuetext", settings.heightMM.toFixed(2) + " millimeters");
   fields.infill.setAttribute("aria-valuetext", settings.infill + " percent");
-  byId("lab-orbit").hidden = previewMode === "layer";
+  byId("lab-orbit").hidden = settings.view === "layer";
+  const orientationNotes = {
+    upright:"Upright on two feet.",
+    flat:"Broad face on the plate.",
+    inverted:"Crown on the plate. Both feet point up.",
+    split:"Two halves lie on their flat cut faces."
+  };
+  byId("lab-support-result").textContent = PrintWorkshop.supportResult(settings.layout,fields.supports.checked);
   byId("lab-summary").textContent = [
-    settings.flat ? "Broad face on the plate." : "Upright on two feet.",
-    settings.supports ? (settings.flat ? "This orientation needs no supports in the demo." : "Blue scaffolding fills the opening.") : "Supports off.",
-    settings.brim ? "Lime brim at the base." : "Brim off."
+    orientationNotes[settings.layout],
+    fields.brim.checked ? "Brim enabled." : "Brim off."
   ].join(" ");
   redrawLab();
+}
+
+function applySupportLayout(layout,enabled) {
+  fields.orient.value=layout;
+  fields.supports.checked=enabled;
+  fields.orient.dispatchEvent(new Event("input"));
+  setLabStage("preview");
 }
 
 const scrub = fields["layer-scrub"];
@@ -205,6 +233,8 @@ viewButtons.forEach(button => button.addEventListener("click", () => {
   }
   showLab();
 }));
+labStageButtons.forEach(button => button.addEventListener("click",() => setLabStage(button.dataset.labStage)));
+byId("lab-slice").addEventListener("click",() => setLabStage("preview"));
 byId("lab-reset").addEventListener("click", () => {
   fields.height.value = 20;
   fields.infill.value = 15;
@@ -217,7 +247,7 @@ byId("lab-reset").addEventListener("click", () => {
   scrub.value = lastCount;
   previewMode = "model";
   selectButton(viewButtons, viewButtons[0]);
-  showLab();
+  setLabStage("prepare");
 });
 showLab();
 
@@ -292,4 +322,12 @@ quizContent.addEventListener("click", event => {
     showQuiz(true);
   }
 });
+const quizDialog = byId("quiz");
+byId("quiz-open").addEventListener("click",() => quizDialog.showModal());
+byId("quiz-close").addEventListener("click",() => quizDialog.close());
+function openQuizFromLink() {
+  if (location.hash === "#quiz" && !quizDialog.open) quizDialog.showModal();
+}
+window.addEventListener("hashchange",openQuizFromLink);
 showQuiz();
+openQuizFromLink();

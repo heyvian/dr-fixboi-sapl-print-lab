@@ -8,7 +8,7 @@ const PrintLessons = {
       volume: "220 × 220 × 240",
       title: "Print from a USB drive",
       intro: "Look for the touchscreen on the right and the Ender-3 V3 KE model label. This is the quickest of the three stock printers and the first choice when it’s free. Use a USB stick for offline prints.",
-      orientation: "Align the metal plug with the rectangular USB-A port near the touchscreen. If it doesn’t slide in easily, turn the plug over.",
+      orientation: "The two USB-A ports open on the right edge of the touchscreen housing. Line up the plug with either one. If it doesn’t slide in easily, turn the plug over.",
       steps: [
         ["Save the file.", "Export the .gcode with the Ender-3 V3 KE profile. Copy it to the USB drive and eject the drive from your computer."],
         ["Open the USB file list.", "Insert the drive while the printer is idle. On the touchscreen, open Files and choose USB drive (the tab label varies by firmware)."],
@@ -23,7 +23,7 @@ const PrintLessons = {
       volume: "220 × 220 × 270",
       title: "Print from a full-size SD card",
       intro: "Check that the model label reads Ender-3 S1. Look for the color screen with a knob and the wide card slot on the front of the base.",
-      orientation: "Insert the contact edge first, with the gold contacts up and the label down on the stock slot.",
+      orientation: "Find the wide slot on the front-left edge of the base, beside USB-C. Insert the contact edge first, gold contacts up.",
       steps: [
         ["Save the file.", "Export the .gcode with the Ender-3 S1 profile. Save it to the top level of the lab’s SD card and eject the card from your computer."],
         ["Insert the card.", "Use the wide slot on the printer base. If your laptop only has USB, use an SD card reader at the computer."],
@@ -38,7 +38,7 @@ const PrintLessons = {
       volume: "220 × 220 × 300",
       title: "Print from a microSD card",
       intro: "Look for the cube-shaped frame and the Ender-5 Pro label on the base. The stock screen uses a knob, and the bed moves up and down inside the frame.",
-      orientation: "Use the narrow TF slot on the electronics enclosure. On the stock slot the contact edge goes first, gold contacts up and label down.",
+      orientation: "Find the narrow TF slot on the front of the electronics enclosure, just left of the knob screen’s mounting upright. Insert the contact edge first, gold contacts up.",
       steps: [
         ["Save the file.", "Export the .gcode using the Ender-5 Pro or the lab-approved profile. Use a microSD reader or SD adapter at your computer. Eject the card before removing it."],
         ["Insert the small card.", "Put the bare microSD card into the TF slot while the printer is idle. The nearby USB port is for a computer connection."],
@@ -71,7 +71,7 @@ const PrintLessons = {
       source: "https://support.ultimaker.com/articles/Knowledge/1667411132925",
       steps: [
         ["Add the printer", "Settings › Printer › Add Printer", "Look under non-networked printers and select the exact Creality model. Confirm the nozzle size in the printer settings."],
-        ["Import and place", "File › Open File(s) · Rotate · Scale", "Open an STL or 3MF. Put the largest suitable flat face on the bed, then check one known measurement in millimeters."],
+        ["Import and place", "File › Open File(s) · Rotate · Scale", "Open an STL, OBJ, or 3MF. Put the largest suitable flat face on the bed, then check one known measurement in millimeters."],
         ["Choose a starting preset", "Prepare › Material and Print Settings", "Pick the loaded material and a standard quality preset. Use Custom or the settings search to find wall count, infill, supports, and build plate adhesion."],
         ["Slice the model", "Prepare › Slice", "Cura works out the nozzle moves and estimates time and material. Check that the model, supports, and brim fit on the plate."],
         ["Inspect the preview", "Preview › Layer slider", "Drag from the first layer upward. Look for complete first-layer outlines, floating sections without support, and fine details that have disappeared."],
@@ -83,7 +83,7 @@ const PrintLessons = {
       source: "https://github.com/OrcaSlicer/OrcaSlicer/wiki",
       steps: [
         ["Add the printer", "Setup Wizard or printer preset manager", "Enable the exact Creality model and the nozzle variant installed on the printer. Confirm the preset in the Printer dropdown."],
-        ["Import and place", "Prepare › Add model · Rotate · Lay on Face", "Import the STL or 3MF. Check the scale in millimeters and lay a wide flat face on the plate. Make sure any project you open hasn’t switched your printer."],
+        ["Import and place", "Prepare › Add model · Rotate · Lay on Face", "Import the STL, OBJ, STEP, or 3MF. Check the scale in millimeters and lay a wide flat face on the plate. Make sure any project you open hasn’t switched your printer."],
         ["Choose a starting preset", "Prepare › Filament · Process", "Match the loaded filament and choose the standard process preset. Look under Quality for layer height, Strength for walls and infill, Support for scaffolding, and Others for brim controls."],
         ["Slice the plate", "Slice plate", "This computes the toolpaths for the active plate. Slice again after moving the model or changing a setting."],
         ["Inspect the preview", "Preview › Line Type · Layer slider", "Identify walls, infill, and supports by color. Scrub up from the first layer, check for islands, and review the time estimate."],
@@ -95,7 +95,7 @@ const PrintLessons = {
       source: "https://wiki.creality.com/en/software/creality-print",
       steps: [
         ["Add the printer", "Prepare › Printer dropdown or Add Printer", "Select the exact compatible printer and nozzle size. The options installed on lab computers can vary by Creality Print version."],
-        ["Import and place", "Prepare › Import · Rotate · Lay on Face", "Open the STL or 3MF and put a broad face on the bed. Confirm size and keep the part inside the printable area."],
+        ["Import and place", "Prepare › Import · Rotate · Lay on Face", "Open the STL, OBJ, STEP, or 3MF and put a broad face on the bed. Confirm size and keep the part inside the printable area."],
         ["Choose a starting preset", "Prepare › Filament · Process", "Choose the loaded material and a standard process. Find layer height, walls, infill, supports, and brim in the process settings. Names vary slightly between versions."],
         ["Slice the plate", "Slice plate", "Wait for the active plate to finish slicing. Review the estimated print time before committing to the job."],
         ["Inspect the preview", "Preview › Layer slider", "Check how the part touches the plate, then look through the upper layers for unsupported features, travel moves, and small details."],
