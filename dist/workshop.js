@@ -131,6 +131,41 @@ const PrintWorkshop = (() => {
       mark(button.parentElement.children,button);
       showStrength();
     });
+    const terrainOptions=el("terrain-options");
+    let terrainLayout="whole";
+    const drawTerrain=PrintArt.terrain(el("terrain-model"),() => terrainLayout);
+    function showTerrain() {
+      el("terrain-status").textContent=terrainLayout==="tiles"
+        ? "Each 150 mm tile fits with 70 mm to spare across the plate. Print one tile at a time."
+        : "The dashed outline marks the 220 mm bed. The 300 mm site extends past it on four sides.";
+      drawTerrain();
+    }
+    terrainOptions.addEventListener("click",event=>{
+      const button=event.target.closest("[data-terrain]");
+      if (!button) return;
+      terrainLayout=button.dataset.terrain;
+      mark(terrainOptions.children,button);
+      showTerrain();
+    });
+    const jointOptions=el("joint-options");
+    const jointTips={
+      slide:"Leave a little clearance on both sides. As a test, try a 10 mm tab in a 10.4 mm and a 10.6 mm slot. Choose the one that slides after cooling.",
+      press:"Use surface friction to hold the tab. Start with a slot slightly tighter than your best sliding fit. Shorten the contact area or widen the slot if the test binds. The part should seat with steady hand pressure.",
+      snap:"A flexible tab bends over a ramp and catches in a recess. Round the root of the tab and print with layer lines running along its length. Leave room for the tab to flex. Test repeated opening if you’ll disassemble it."
+    };
+    let jointType="slide";
+    const drawJoint=PrintArt.joint(el("joint-model"),() => jointType);
+    function showJoint() {
+      el("joint-status").textContent=jointTips[jointType];
+      drawJoint();
+    }
+    jointOptions.addEventListener("click",event=>{
+      const button=event.target.closest("[data-joint]");
+      if (!button) return;
+      jointType=button.dataset.joint;
+      mark(jointOptions.children,button);
+      showJoint();
+    });
     const drawColour = PrintArt.previewSpacer(el("colour-model"),() => ({
       prepare:colourDemo.dataset.stage==="prepare",
       progress:colourDemo.dataset.stage==="preview" ? Number(colourSlider.value)/120 : 1,
@@ -315,6 +350,8 @@ const PrintWorkshop = (() => {
     colourSlider.addEventListener("input",() => { showColour(); renderPausePanel(); });
     showMode(mode);
     showStrength();
+    showTerrain();
+    showJoint();
     showColour();
     return {showPrinter,showSlicer,showPort:() => showMode("media",true)};
   }
