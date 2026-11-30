@@ -385,6 +385,35 @@ const PrintArt = (() => {
         path(ctx,[[19,35],[19,19],[29,10],[36,10],[36,35]],pink,ink);
         line([[42,12],[46,16],[47,24],[43,29]],ink);
         path(ctx,[[40,28],[46,27],[42,34]],mint,ink,1);
+      } else if(key==="chamfer") {
+        path(ctx,[[12,41],[12,12],[47,12],[47,19],[25,40]],pink,ink);
+        line([[23,40],[47,19]],ink,2);
+        line([[27,41],[46,41],[46,22]],gold,1.3);
+      } else if(key==="split") {
+        path(ctx,[[8,38],[8,33],[17,33],[17,22],[23,22],[23,33],[27,33],[27,38]],pink,ink);
+        path(ctx,[[33,38],[33,33],[38,33],[38,22],[44,22],[44,33],[50,33],[50,38]],pink,ink);
+        line([[7,42],[51,42]]);
+        line([[20,16],[10,16],[13,13]]);
+        line([[38,16],[48,16],[45,13]]);
+      } else if(key==="bridge") {
+        for (const x of [10,40]) path(ctx,box(x,x+8,22,39),pink,ink);
+        path(ctx,box(10,48,16,22),pink,ink);
+        line([[18,23],[40,23]],gold,2);
+        line([[8,41],[50,41]]);
+      } else if(key==="plate-only" || key==="interface" || key==="tree" || key==="removal") {
+        path(ctx,[[10,15],[48,15],[48,21],[17,21],[17,40],[10,40]],pink,ink);
+        line([[8,41],[51,41]]);
+        if(key==="tree") {
+          line([[32,40],[32,29],[23,23]],blue,3.5);
+          line([[32,33],[43,23]],blue,3.5);
+        } else if(key==="removal") {
+          path(ctx,[[34,29],[43,33],[41,38],[32,34]],blue,ink);
+          line([[31,25],[45,27],[42,24]],ink,1.5);
+        } else {
+          for(const x of [27,34,41]) line([[x,26],[x,40]],blue,3);
+          if(key==="interface") line([[23,26],[46,26]],gold,3.5);
+          else line([[24,23],[30,23]],mint,3);
+        }
       } else {
         path(ctx,[[13,14],[45,14],[45,21],[19,21],[19,39],[13,39]],pink,ink);
         for(const x of [25,31,37,43]) line([[x,22],[x,38]],blue,3.2);
