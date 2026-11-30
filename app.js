@@ -26,7 +26,7 @@ function showPrinter(key) {
     <div class="printer-content">
       <div>
         <h3 id="printer-guide-title">${printer.title}</h3>
-        <p>${printer.intro}</p><p class="machine-spec"><strong>Build volume</strong> ${printer.volume} mm</p>
+        <p>${printer.intro}</p>
         <p>Check that the right filament is loaded before starting. <a class="text-link" href="#filament">Load or switch filament</a></p>
         <ol class="steps">${printer.steps.map(([heading, text]) => `<li><strong>${heading}</strong> ${text}</li>`).join("")}</ol>
         <p class="note"><strong>File missing?</strong> Check for a real .gcode file with a short, simple name at the top level of the drive or card. Try a lab-approved spare before asking staff about formatting.</p>
@@ -123,7 +123,11 @@ function showSlicer(key, focus = false) {
   if (focus) selected.focus();
 }
 
-printerOptions.forEach(button => button.addEventListener("click", () => showPrinter(button.dataset.printer)));
+printerOptions.forEach(button => {
+  const key=button.dataset.printer;
+  button.querySelector(".card-volume b").textContent=printers[key].volume+" mm";
+  button.addEventListener("click", () => showPrinter(key));
+});
 printerSelect.addEventListener("change", () => showPrinter(printerSelect.value));
 slicerTabs.forEach(tab => tab.addEventListener("click", () => showSlicer(tab.dataset.slicer)));
 byId("slicer-tabs").addEventListener("keydown", event => {
