@@ -8,16 +8,16 @@
   <title>Dr. FixBoi®’s SAPL Print Lab</title>
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="apple-touch-icon" href="icon.png">
-  <link rel="stylesheet" href="styles.css?v=studio4">
+  <link rel="stylesheet" href="styles.css?v=studio5">
   <script src="models.js?v=studio2" defer></script>
   <script src="lessons.js?v=studio2" defer></script>
   <script src="quiz.js?v=studio2" defer></script>
   <script src="vendor/three.min.js?v=studio2" defer></script>
-  <script src="printer-geometry.js?v=studio2" defer></script>
+  <script src="printer-geometry.js?v=studio5" defer></script>
   <script src="printer-raster.js?v=studio2" defer></script>
   <script src="printer-studio.js?v=studio2" defer></script>
   <script src="printer-models.js?v=studio2" defer></script>
-  <script src="workshop.js?v=studio2" defer></script>
+  <script src="workshop.js?v=studio5" defer></script>
   <script src="printer-controls.js?v=studio2" defer></script>
   <script src="app.js?v=studio4" defer></script>
 </head>
@@ -367,18 +367,15 @@
       </div>
       <h3 class="advanced-topic">Print in two colours</h3>
       <p class="advanced-intro">One nozzle can make a stripe or raised lettering by switching filament between layers. Try the swap on a short test print first.</p>
-      <div class="window colour-window" id="colour-demo" data-stage="preview" data-slicer="cura">
+      <div class="window colour-window" id="colour-demo" data-stage="preview" data-slicer="orca">
         <div class="window-bar"><span>◇ &nbsp; COLOUR CHANGE PRACTICE</span><span>DEMO ONLY</span></div>
         <div class="demo-appbar">
-          <div class="pick-line"><label for="colour-slicer">Slicer</label><select id="colour-slicer"><option value="cura">UltiMaker Cura</option><option value="orca">OrcaSlicer</option><option value="creality">Creality Print</option><option value="prusa">PrusaSlicer</option></select></div>
+          <div class="pick-line"><label for="colour-slicer">Slicer</label><select id="colour-slicer"><option value="orca">OrcaSlicer</option><option value="creality">Creality Print</option><option value="prusa">PrusaSlicer</option></select></div>
           <div class="demo-tabs" role="group" aria-label="Colour demo stage"><button type="button" data-colour-stage="prepare" aria-pressed="false">Prepare</button><button type="button" data-colour-stage="preview" aria-pressed="true">Preview</button></div>
-          <button class="demo-slice" type="button" id="colour-slice">Slice</button>
+          <button class="demo-slice" type="button" id="colour-slice">Slice plate</button>
         </div>
         <div class="colour-layout">
           <div class="colour-view">
-            <div class="stage-menu preview-only">
-              <button type="button" id="pause-extensions" class="pause-trigger">Extensions</button>
-            </div>
             <div class="layer-stage">
               <canvas id="colour-model" role="img" aria-describedby="colour-summary" aria-label="Practice spacer with a possible colour change between layers."></canvas>
               <div class="layer-rail preview-only">
@@ -416,13 +413,12 @@
       </div>
       <details class="colour-pause-reference"><summary>Where to put a pause</summary>
         <dl class="pause-list">
-          <dt>UltiMaker Cura</dt><dd>Use Extensions › Post Processing › Modify G-Code › Add a script › Pause at Height. Staff select the tested pause method. Remove the script before exporting an unrelated job.</dd>
           <dt>OrcaSlicer</dt><dd>Slice the plate, move the Preview layer slider to the change, and right-click the layer slider to look for Add Pause. Use the lab-approved printer preset.</dd>
           <dt>Creality Print</dt><dd>In Preview, check the layer slider’s context menu for Add Pause or the lab-tested colour-change option. Versions and printer profiles differ. Verify that the pause and resume work on the printer with a short test job.</dd>
           <dt>PrusaSlicer</dt><dd>Slice, select a layer, and click the orange + for a colour change (M600). Right-click the same + and choose Add pause print for a pause. Use only the option staff have verified for the exact Ender. Check the output on a short print before counting on either command.</dd>
         </dl>
         <p>A Filament Change command can be ignored on some firmware even when the slicer offers it. The same pause method may behave differently on the KE, S1, and 5 Pro.</p>
-        <a class="text-link" href="https://github.com/Ultimaker/Cura/blob/main/plugins/PostProcessingPlugin/scripts/PauseAtHeight.py">Cura pause reference</a> · <a class="text-link" href="https://help.prusa3d.com/article/insert-pause-or-custom-g-code-at-layer_120490">PrusaSlicer pause reference</a> · <a class="text-link" href="https://help.prusa3d.com/article/color-change_1687">PrusaSlicer colour change reference</a>
+        <a class="text-link" href="https://help.prusa3d.com/article/insert-pause-or-custom-g-code-at-layer_120490">PrusaSlicer pause reference</a> · <a class="text-link" href="https://help.prusa3d.com/article/color-change_1687">PrusaSlicer colour change reference</a>
       </details>
       <article class="window advanced-project" id="site-tiles" aria-labelledby="site-tiles-title">
         <div class="window-bar"><span>✦ &nbsp; ARCHITECTURE WORKFLOW</span></div>
@@ -464,7 +460,7 @@
     </section>
 
     <section id="buying" class="section" aria-labelledby="buying-title">
-      <div class="section-heading"><div><p class="eyebrow">FOR YOUR OWN WORKSHOP</p><h2 id="buying-title">Buying your own printer?</h2></div><p>Dr. FixBoi’s shortlist is Bambu Lab and Prusa. Compare the actual printer, spool system, and accessories as one purchase.</p></div>
+      <div class="section-heading"><div><p class="eyebrow">FOR YOUR OWN WORKSHOP</p><h2 id="buying-title">Buying your own printer?</h2></div><p>Compare Bambu Lab, Prusa, and Elegoo by build size, enclosure, colour handling, and the price of the setup you’ll actually use.</p></div>
       <p class="buyer-pricing">Approximate Canadian prices checked November 30, 2026, before tax and shipping. Drag the models to look around them.</p>
       <div class="buyer-grid">
         <article class="window buyer-card">
@@ -490,6 +486,17 @@
           </div>
         </article>
         <article class="window buyer-card">
+          <div class="window-bar"><span>ELEGOO</span><span>ENTRY LEVEL</span></div>
+          <div class="buyer-art"><canvas data-buyer-model="centauri-carbon-2" role="img" aria-label="Centauri Carbon 2 showing its enclosed frame and one side-mounted spool."></canvas><button class="orbit" type="button" aria-label="Rotate Elegoo Centauri Carbon 2">↻</button></div>
+          <div class="card-body">
+            <div class="buyer-title"><h3>Centauri Carbon 2</h3><strong>≈ $500 CAD</strong></div>
+            <p class="buyer-spec">256 × 256 × 256 mm · Enclosed CoreXY · 1 nozzle</p>
+            <p><strong>Why pick it?</strong> A roomy, enclosed option for students who mainly print a single colour. Automatic calibration makes setup easier, and you can add the CANVAS feeder later.</p>
+            <p><strong>Tradeoffs.</strong> The base package uses one spool at a time. Budget for the feeder if you want automatic swaps.</p>
+            <a class="text-link" href="https://ca.elegoo.com/products/centauri-carbon-2">Canadian price and specs</a>
+          </div>
+        </article>
+        <article class="window buyer-card">
           <div class="window-bar"><span>BAMBU LAB</span><span>ADVANCED</span></div>
           <div class="buyer-art"><canvas data-buyer-model="h2d" role="img" aria-label="H2D model showing the enclosure with the front open to show the dual-nozzle head."></canvas><button class="orbit" type="button" aria-label="Rotate Bambu H2D">↻</button></div>
           <div class="card-body">
@@ -509,6 +516,17 @@
             <p><strong>Why pick it?</strong> Large plate and separate, parked tools for different colours, materials, or nozzle sizes.</p>
             <p><strong>Tradeoffs.</strong> Expensive and bulky. At the same Canadian retailer, one toolhead was about $3,030 CAD and the five-tool configuration shown above was about $5,175 CAD. The enclosure is an add-on. Some materials or tool combinations still need priming.</p>
             <a class="text-link" href="https://www.voxelfactory.com/products/original-prusa-xl?currency=CAD">Canadian price</a> · <a class="text-link" href="https://www.prusa3d.com/en/category/original-prusa-xl/">Specifications</a>
+          </div>
+        </article>
+        <article class="window buyer-card">
+          <div class="window-bar"><span>ELEGOO</span><span>MULTICOLOUR</span></div>
+          <div class="buyer-art"><canvas data-buyer-model="centauri-carbon-2-combo" role="img" aria-label="Centauri Carbon 2 Combo showing the enclosure and four spools on the CANVAS feeder."></canvas><button class="orbit" type="button" aria-label="Rotate Elegoo Centauri Carbon 2 Combo">↻</button></div>
+          <div class="card-body">
+            <div class="buyer-title"><h3>Centauri Carbon 2 Combo</h3><strong>≈ $600 CAD</strong></div>
+            <p class="buyer-spec">256 × 256 × 256 mm · Enclosed CoreXY · 4 spools through 1 nozzle</p>
+            <p><strong>Why pick it?</strong> The CANVAS feeder comes with the same printer. It can swap between four spools to print colour-coded parts, signs, or diagrams.</p>
+            <p><strong>Tradeoffs.</strong> The feeder needs space beside the printer. Frequent colour changes add time and purge waste.</p>
+            <a class="text-link" href="https://ca.elegoo.com/products/centauri-carbon-2-combo">Canadian price and specs</a>
           </div>
         </article>
       </div>
