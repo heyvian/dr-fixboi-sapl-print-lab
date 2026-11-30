@@ -461,7 +461,7 @@ footer{background:var(--ink);color:var(--cream);border-top:3px solid var(--purpl
 .lab-orientation{margin-top:.7rem;padding:.65rem .68rem;background:#3c274d;border:1px solid #785a92;border-radius:5px;color:#f9effd}
 .lab-orientation-picks{display:flex;flex-wrap:wrap;align-items:center;gap:.44rem .75rem}
 .lab-orientation-picks label{display:flex;flex-wrap:wrap;align-items:center;gap:.36rem;font-weight:700;font-size:.86rem}
-.lab-orientation-picks select{max-width:100%;font-size:.87rem}
+.lab-orientation-picks select{max-width:100%;color:var(--ink);font-size:.87rem}
 .lab-orientation p{margin:.5rem 0 0;font-size:.87rem}
 .support-tips{margin-top:1.65rem;scroll-margin-top:.8rem}
 .support-tips>p{margin:.36rem 0 .65rem;color:var(--muted)}
