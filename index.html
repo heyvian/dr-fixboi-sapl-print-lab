@@ -49,6 +49,7 @@
         <div><p class="eyebrow">AT THE MACHINE</p><h2 id="printers-title">Pick your Ender</h2></div>
         <p>Start with the fastest option, the KE. If it’s busy, pick the S1 or 5 Pro and slice for that machine.</p>
       </div>
+      <aside class="staff-note printer-rule"><span class="media-alert-icon" aria-hidden="true">!</span><div><strong>Keep the lab setup as it is.</strong> Use the normal print, preheat, and filament controls. Get staff approval or work under staff supervision before adjusting hardware or changing machine settings, including Z offset, bed-leveling knobs, and temperature overrides.</div></aside>
       <div class="printer-grid" id="printer-options" aria-label="Choose a printer">
         <button class="printer-card" type="button" data-printer="ke" aria-pressed="true" aria-controls="printer-guide">
           <span class="printer-art art-ke"><canvas data-printer-art="ke" aria-hidden="true"></canvas><span class="chip">USB DRIVE</span><span class="preferred">FIRST CHOICE</span></span>
@@ -97,7 +98,7 @@
           </div>
         </div>
       </div>
-      <aside class="staff-note"><strong>Staff handle calibration.</strong> If the nozzle scrapes, filament won’t feed, or the print keeps lifting after a clean plate and a new slice, stop and tell SAPL staff. Leave Z offset, bed-leveling knobs, calibration menus, machine profiles, and firmware to staff.</aside>
+
     </section>
 
     <section id="slicers" class="section" aria-labelledby="slicers-title">
@@ -124,10 +125,10 @@
     <section id="lab" class="section" aria-labelledby="lab-title">
       <div class="section-heading">
         <div><p class="eyebrow">LEARN BY DOING</p><h2 id="lab-title">Settings Lab</h2></div>
-        <p>Change a setting and see what it does. The practice arch exaggerates layer lines so they’re easier to see.</p>
+        <p>Try settings on the practice arch. At SAPL, use the approved slicer preset and check with staff before changing its saved values.</p>
       </div>
       <div class="window lab-window">
-        <div class="window-bar"><span>◇ &nbsp; SLICE PREVIEW</span><span>ILLUSTRATIVE SIMULATION</span></div>
+        <div class="window-bar"><span>◇ &nbsp; SLICE PREVIEW</span><span>DEMO ONLY</span></div>
         <div class="lab-layout">
           <div class="lab-display">
             <div class="preview-toggle" role="group" aria-label="Preview mode">
@@ -269,7 +270,7 @@
           <div class="card-body colour-copy">
             <ol class="clean-steps">
               <li><strong>Pick a layer.</strong> In Preview, find the first layer of new colour. For raised lettering, it’s the first layer that prints only the letters. Keep variable layer heights in mind and use the preview as your reference.</li>
-              <li><strong>Schedule a tested pause.</strong> Use a pause method tested on the exact machine and firmware. Slice again if the slicer needs it, then export the new G-code. Have both spools ready in the same approved material, such as PLA with PLA.</li>
+              <li><strong>Schedule a tested pause.</strong> Use a pause method tested on the exact machine and firmware. Ask staff before changing the machine profile. Slice again if the slicer needs it, then export the new G-code. Have both spools ready in the same approved material, such as PLA with PLA.</li>
               <li><strong>Swap, purge, and resume.</strong> Wait for the head to stop and park. Unload the old filament and feed the new one at its approved load temperature. Purge until the new colour runs clean, clear the loose strand with the approved tool, and resume from the printer controls. Watch the first new layer.</li>
             </ol>
             <p class="note">If the machine has no tested pause workflow, print the colours as separate pieces and assemble them. That also works for side-by-side colours on the same layer.</p>
