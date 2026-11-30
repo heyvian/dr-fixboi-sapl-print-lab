@@ -459,6 +459,47 @@ const PrinterGeometry = (() => {
       nozzle:[5,129,1],tube:[35,174,-44]},frontAngle:.55};
   }
 
+  function centauriCarbon(combo) {
+    const root=new T.Group();
+    const trim=material(0x777885,.46,.18), screen=material(0x263c4b,.38);
+    const hood=material(0x282a34,.30,.12);
+    box(root,0,10,0,111,20,106,m.panel,2);
+    box(root,0,72,-51,108,114,3,m.dark,.4);
+    for (const x of [-54,54]) {
+      box(root,x,70,0,3.4,113,104,m.panel,.6);
+      box(root,x,70,52,5.5,117,6,trim,.8);
+    }
+    box(root,0,124,0,111,8,107,trim,1.25);
+    box(root,0,14,52,105,14,5,trim,.7);
+    box(root,39,13,57,29,17,5,m.black,1).rotation.x=-.42;
+    box(root,39,13.8,60,23,12,.9,screen,.6).rotation.x=-.42;
+    box(root,38,14.5,60.7,11,5,.7,m.green,.38).rotation.x=-.42;
+    box(root,47,60,54,4,19,3,m.edge,.8);
+    plate(root,34,{width:85,depth:83});
+    box(root,3,37,11,28,2,27,m.green,.3);
+    for (const x of [-41,41]) cylinder(root,x,75,-25,1.12,94,m.steel);
+    box(root,0,100,-8,92,6,11,m.steel,.4);
+    box(root,19,97,1,17,21,15,m.panel,1.28);
+    fan(root,19,99,8.9,4.05);
+    nozzle(root,19,83,3);
+    if (combo) {
+      const top=group(root,0,148,-12);
+      box(top,0,0,0,99,41,77,hood,2.8);
+      box(top,0,22,-2,95,4,73,m.edge,1.1);
+      box(root,57,142,-20,10,16,31,m.dark,1.1);
+      for (const [index,[y,z]] of [[49,32],[91,32],[49,-16],[91,-16]].entries()) {
+        const colours=[0x74dfcf,0xeb8fc4,0x5288d5,0x9a78e1];
+        spool(root,64,y,z,colours[index],"x",17.5);
+      }
+      for (const z of [-30,-21,-12,-3]) cable(root,[[59,145,z],[39,166,z],[19,157,-7],[19,107,-5]],.6,m.tube);
+    } else {
+      box(root,0,131,0,104,5,99,hood,1.1);
+      spool(root,64,76,2,0x74dfcf,"x",19);
+      cable(root,[[61,90,2],[62,131,-21],[36,143,-30],[19,107,-4]],.85,m.tube);
+    }
+    return {root,points:{}};
+  }
+
   function buyerModel(key) {
     const root=new T.Group();
     const bamboo=key==="a1-mini" || key==="h2d";
@@ -526,6 +567,7 @@ const PrinterGeometry = (() => {
   function make(key) {
     if (key==="e5") return ender5();
     if (key==="ke" || key==="s1") return bedslinger(key);
+    if (key==="centauri-carbon-2" || key==="centauri-carbon-2-combo") return centauriCarbon(key.endsWith("-combo"));
     return buyerModel(key);
   }
 

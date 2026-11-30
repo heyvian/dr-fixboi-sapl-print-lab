@@ -100,7 +100,8 @@ const PrintWorkshop = (() => {
     const colourSlider=el("colour-layer");
     const colourDemo=el("colour-demo"), colourSelect=el("colour-slicer"), pausePanel=el("pause-panel");
     const colourTabs=Array.from(colourDemo.querySelectorAll("[data-colour-stage]"));
-    let currentSlicer="cura", pauseStep=-1, pauseLayer=0, pauseAction="Pause";
+    const pauseTrigger=el("pause-layer-menu");
+    let colourSlicer=colourSelect.value, pauseMenuOpen=false, pauseLayer=0, pauseAction="Pause";
     let key = "ke", mode = "load", stepIndex = 0, force="along", load="pull";
 
     function steps() {
@@ -204,33 +205,35 @@ const PrintWorkshop = (() => {
     }
 
     function showSlicer(slicerKey) {
-      if (currentSlicer!==slicerKey) {
-        pauseStep=-1;
-        pauseLayer=0;
-      }
-      currentSlicer=slicerKey;
       settingsSelect.value=slicerKey;
-      colourSelect.value=slicerKey;
-      colourDemo.dataset.slicer=slicerKey;
       const lab=el("lab-demo");
       lab.dataset.slicer=slicerKey;
       const isCura=slicerKey==="cura", isPrusa=slicerKey==="prusa";
       const sliceLabel=isCura || isPrusa ? "Slice" : "Slice plate";
       el("lab-slice").textContent=sliceLabel;
-      el("colour-slice").textContent=sliceLabel;
       lab.querySelector(isPrusa ? ".lab-controls" : isCura ? ".lab-display" : ".demo-appbar").append(el("lab-slice"));
-      colourDemo.querySelector(isPrusa ? ".colour-copy" : isCura ? ".colour-view" : ".demo-appbar").append(el("colour-slice"));
-      el("pause-extensions").parentElement.hidden=!isCura;
-      el("pause-layer-menu").hidden=isCura;
-      el("colour-guide").textContent={
-        cura:"Click Extensions and follow the menu to Pause at Height. Use the layer number shown on the right.",
-        prusa:"Click the orange + for a colour change. Right-click it for Add pause print. Use the pause method verified for your Ender."
-      }[slicerKey] || "Right-click the + on the layer slider and choose Add Pause. In this guide, you can also tap + to open the menu.";
-      renderPausePanel();
-      showColour();
       for (const [id,,,cura,other] of settings) {
         el("setting-"+id).textContent=isPrusa ? prusaPaths[id] : isCura ? cura : other;
       }
+      if (!isCura) showColourSlicer(slicerKey);
+    }
+
+    function showColourSlicer(slicerKey) {
+      if (colourSlicer!==slicerKey) {
+        pauseMenuOpen=false;
+        pauseLayer=0;
+      }
+      colourSlicer=slicerKey;
+      colourSelect.value=slicerKey;
+      colourDemo.dataset.slicer=slicerKey;
+      const isPrusa=slicerKey==="prusa";
+      el("colour-slice").textContent=isPrusa ? "Slice" : "Slice plate";
+      colourDemo.querySelector(isPrusa ? ".colour-copy" : ".demo-appbar").append(el("colour-slice"));
+      el("colour-guide").textContent=isPrusa
+        ? "Click the orange + for a colour change. Right-click it for Add pause print. Use the pause method verified for your Ender."
+        : "Right-click the + on the layer slider and choose Add Pause. In this guide, you can also tap + to open the menu.";
+      renderPausePanel();
+      showColour();
     }
 
     function showColour() {
@@ -250,28 +253,16 @@ const PrintWorkshop = (() => {
       drawColour();
     }
 
-    const curaMenu=["Post Processing","Modify G-Code","Add a script"];
     const pauseButton=(action,label) => `<button type="button" data-pause-action="${action}">${label}</button>`;
 
     function renderPausePanel(focus=false) {
-      pausePanel.hidden=pauseStep<0;
-      if (pauseStep<0) {
+      pausePanel.hidden=!pauseMenuOpen;
+      if (!pauseMenuOpen) {
         pausePanel.replaceChildren();
         return;
       }
-      const isCura=currentSlicer==="cura";
-      if (currentSlicer==="prusa") {
-        pausePanel.innerHTML=`<strong>Layer ${colourSlider.value}</strong>${pauseButton("save","Add pause print")}${pauseButton("filament","Add Color Change (M600)")}`;
-      } else if (!isCura) {
-        pausePanel.innerHTML=`<strong>Layer ${colourSlider.value}</strong>${pauseButton("save","Add Pause")}${pauseButton("filament","Change Filament (if available)")}`;
-      } else if (pauseStep<curaMenu.length) {
-        const path=["Extensions",...curaMenu.slice(0,pauseStep)];
-        pausePanel.innerHTML=`<p>${path.join(" › ")}</p>${pauseButton("next",curaMenu[pauseStep])}`;
-      } else if (pauseStep===curaMenu.length) {
-        pausePanel.innerHTML=`<strong>Post Processing Scripts</strong>${pauseButton("method","Pause at Height")}${pauseButton("method-filament","Filament Change")}`;
-      } else {
-        pausePanel.innerHTML=`<strong>${pauseAction==="Pause" ? "Pause at Height" : "Filament Change"}</strong><p>Layer Number · <strong>${colourSlider.value}</strong></p><p>Use the lab-tested pause method for this printer.</p>${pauseButton("save","Close and apply")}`;
-      }
+      const isPrusa=colourSlicer==="prusa";
+      pausePanel.innerHTML=`<strong>Layer ${colourSlider.value}</strong>${pauseButton("save",isPrusa ? "Add pause print" : "Add Pause")}${pauseButton("filament",isPrusa ? "Add Color Change (M600)" : "Change Filament (if available)")}`;
       if (pauseLayer) pausePanel.insertAdjacentHTML("beforeend",pauseButton("remove","Remove the existing pause"));
       if (focus) pausePanel.querySelector("button")?.focus();
     }
@@ -280,50 +271,34 @@ const PrintWorkshop = (() => {
       colourDemo.dataset.stage=stage;
       mark(colourTabs,colourTabs.find(button=>button.dataset.colourStage===stage));
       if (stage==="prepare") {
-        pauseStep=-1;
+        pauseMenuOpen=false;
         renderPausePanel();
       }
       showColour();
     }
 
     function openPauseMenu() {
-      pauseStep=0;
+      pauseMenuOpen=true;
       renderPausePanel(true);
-    }
-
-    function focusPauseTrigger() {
-      el(currentSlicer==="cura" ? "pause-extensions" : "pause-layer-menu").focus();
     }
 
     function applyPauseAction(action) {
-      if (action==="next") pauseStep++;
-      if (action.startsWith("method")) {
-        pauseAction=action==="method" ? "Pause" : "Filament change";
-        pauseStep=curaMenu.length+1;
-      }
-      if (action==="remove") {
-        pauseLayer=0;
-        pauseStep=-1;
-      } else if (action==="save" || action==="filament") {
-        if (currentSlicer!=="cura") pauseAction=action==="filament" ? "Filament change" : "Pause";
-        pauseLayer=Number(colourSlider.value);
-        pauseStep=-1;
-      }
-      renderPausePanel(true);
+      pauseAction=action==="filament" ? "Filament change" : "Pause";
+      pauseLayer=action==="remove" ? 0 : Number(colourSlider.value);
+      pauseMenuOpen=false;
+      renderPausePanel();
       showColour();
-      if (pauseStep<0) focusPauseTrigger();
+      pauseTrigger.focus();
     }
     pausePanel.addEventListener("click",event => {
       const button=event.target.closest("[data-pause-action]");
       if (button) applyPauseAction(button.dataset.pauseAction);
     });
-    el("pause-extensions").addEventListener("click",openPauseMenu);
-    el("pause-layer-menu").addEventListener("click",event => {
-      if (currentSlicer==="prusa" && event.detail>0 && !pauseLayer) applyPauseAction("filament");
+    pauseTrigger.addEventListener("click",event => {
+      if (colourSlicer==="prusa" && event.detail>0 && !pauseLayer) applyPauseAction("filament");
       else openPauseMenu();
     });
-    el("pause-layer-menu").parentElement.addEventListener("contextmenu",event => {
-      if (currentSlicer==="cura") return;
+    pauseTrigger.parentElement.addEventListener("contextmenu",event => {
       event.preventDefault();
       openPauseMenu();
     });
@@ -351,7 +326,7 @@ const PrintWorkshop = (() => {
     showStrength();
     showTerrain();
     showJoint();
-    showColour();
+    showColourSlicer(colourSlicer);
     return {showPrinter,showSlicer,showPort:() => showMode("media",true)};
   }
 

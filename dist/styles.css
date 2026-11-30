@@ -408,12 +408,10 @@ footer{background:var(--ink);color:var(--cream);border-top:3px solid var(--purpl
 .lab-window[data-slicer="orca"] .lab-layout{grid-template-columns:minmax(14rem,1fr) minmax(0,1.6fr)}
 .lab-window[data-slicer="orca"] .lab-display{grid-column:2;grid-row:1}
 .lab-window[data-slicer="orca"] .lab-controls{grid-column:1;grid-row:1}
-.colour-window .stage-menu:not([hidden]){display:flex;margin-bottom:.4rem}
 .colour-view .pause-trigger{color:var(--ink)}
 #pause-layer-menu{font:700 1.12rem/1 var(--mono);padding:.18rem .32rem}
 .colour-path{font-weight:700}
 .pause-panel{background:#f7edfd;color:var(--ink);border:1px solid #d9b7ed;border-radius:4px;margin:.52rem 0;padding:.47rem .57rem}
-.pause-panel p{color:var(--ink);margin:.2rem 0 .36rem}
 .pause-panel button{display:block;width:100%;margin:.32rem 0;text-align:left;font-size:.89rem}
 .pause-warning{display:flex;align-items:flex-start;gap:.85rem;padding:.9rem 1rem;border-top:2px solid var(--edge);border-left:7px solid #b36312;background:#ffe39d}
 .pause-alarm{display:grid;place-items:center;flex:none;width:2.75rem;height:2.75rem;border:1px solid var(--edge);border-radius:6px;background:var(--cream);font-size:1.58rem}
@@ -449,7 +447,7 @@ footer{background:var(--ink);color:var(--cream);border-top:3px solid var(--purpl
 .strength-layout p,.buyer-grid p{margin:.39rem 0 .65rem}
 .infill-reference{margin-top:1rem}
 .infill-reference .card-body>p{margin:.14rem 0 .75rem}
-.buyer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}
+.buyer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem}
 .buyer-pricing{margin:0 0 .75rem;color:var(--muted)}
 .buyer-art{position:relative;border-bottom:1px solid var(--edge)}
 .buyer-art canvas{width:100%;height:clamp(11rem,23vw,17rem);display:block;touch-action:pan-y;cursor:grab}
@@ -471,6 +469,7 @@ footer{background:var(--ink);color:var(--cream);border-top:3px solid var(--purpl
 .slicer-links{display:flex;gap:.38rem .82rem;flex-wrap:wrap;margin-top:.55rem}
 #strength-controls .tab-row{margin-bottom:.65rem}
 @media(max-width:70rem){.feed-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:60rem){.buyer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:43rem){
   .strength-layout,.buyer-grid,.reference-grid{grid-template-columns:1fr}
   .strength-layout canvas{border-left:0;border-top:2px solid var(--edge)}
