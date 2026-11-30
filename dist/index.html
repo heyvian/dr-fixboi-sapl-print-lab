@@ -8,7 +8,7 @@
   <title>Dr. FixBoi®’s SAPL Print Lab</title>
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="apple-touch-icon" href="icon.png">
-  <link rel="stylesheet" href="styles.css?v=studio3">
+  <link rel="stylesheet" href="styles.css?v=studio4">
   <script src="models.js?v=studio2" defer></script>
   <script src="lessons.js?v=studio2" defer></script>
   <script src="quiz.js?v=studio2" defer></script>
@@ -19,7 +19,7 @@
   <script src="printer-models.js?v=studio2" defer></script>
   <script src="workshop.js?v=studio2" defer></script>
   <script src="printer-controls.js?v=studio2" defer></script>
-  <script src="app.js?v=studio2" defer></script>
+  <script src="app.js?v=studio4" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to the guide</a>
@@ -28,7 +28,21 @@
     <div class="shell header-inner">
       <a class="brand" href="#home"><img class="brand-mark" src="icon.png" width="34" height="34" alt=""><span>Dr. FixBoi<sup>®</sup>’s <strong>Print Lab</strong></span></a>
       <nav aria-label="Guide navigation">
-        <a href="#file-formats">Model files</a><a href="#slicers">Slice</a><a href="#lab">Settings</a><a href="#supports-guide">Supports</a><a href="#strength">Strength</a><a href="#printers">At the printer</a><a href="#filament">Printer in 3D</a><a href="#care">Plate care</a><a href="#guides">Official guides</a><a class="nav-advanced" href="#advanced"><span aria-hidden="true">✦</span> Advanced printing</a><a href="#buying">Buying a printer</a><button type="button" class="nav-quiz" id="quiz-open" aria-haspopup="dialog">Quiz</button>
+        <div class="nav-track" id="nav-track">
+          <a href="#home" aria-current="location">Overview</a>
+          <a href="#file-formats">Model files</a>
+          <a href="#slicers">Slice</a>
+          <a href="#lab">Settings</a>
+          <a href="#supports-guide">Supports</a>
+          <a href="#strength">Strength</a>
+          <a href="#printers">At the printer</a>
+          <a href="#filament">Printer in 3D</a>
+          <a href="#care">Plate care</a>
+          <a href="#guides">Official guides</a>
+          <a class="nav-advanced" href="#advanced"><span aria-hidden="true">✦</span> Advanced printing</a>
+          <a href="#buying">Buying a printer</a>
+        </div>
+        <button type="button" class="nav-quiz" id="quiz-open" aria-haspopup="dialog">Quiz</button>
       </nav>
     </div>
   </header>
@@ -158,7 +172,7 @@
           <dl id="settings-list" class="settings-list"></dl>
         </div>
       </div>
-      <div class="setting-notes">
+      <div class="setting-notes disclosure-list">
         <details><summary>Temperature and material</summary><p>The nozzle melts the plastic. Too cool can make layers split. Too hot can make strings or blobs. The warm bed helps the first layer hold. Match the approved material profile to the spool loaded in the printer. PLA is a common starting point if approved for your job.</p></details>
         <details><summary>Speed, cooling, and retraction</summary><p>Speed is how fast the nozzle lays plastic. A high speed can leave rough corners or gaps if the nozzle cannot melt plastic fast enough. The part fan firms up freshly printed plastic. Retraction pulls back a little filament during travel to reduce strings. Start with the profile matched to the printer and material.</p></details>
         <details><summary>Scale, overhangs, and strength</summary><p>Check one known dimension in millimeters before slicing. Turn the part to put a broad face on the plate and reduce areas hanging over empty space. Think about where a bracket or thin wall will bend. Prints can split more easily between layers, so orientation matters as much as fill.</p></details>
@@ -248,7 +262,7 @@
         </button>
       </div>
       <article id="printer-guide" class="window printer-guide" aria-labelledby="printer-guide-title"></article>
-      <div class="machine-checks">
+      <div class="machine-checks disclosure-list">
         <details><summary>Before you start</summary><p>Check that the area around the moving bed is clear, the plate is seated, and there’s enough of the right filament. Use the <a href="#filament">filament guide</a> if you need to switch spools.</p></details>
         <details><summary>When the print is done</summary><p>Wait until the printer has stopped and the plate has cooled. Lift the cool, flexible build sheet by the edges and gently bend it away from the machine to pop the print off. If it won’t release with a gentle flex, ask staff. Clear the purge line, reseat the plate, and take your drive or card.</p></details>
       </div>
@@ -443,7 +457,7 @@
           </div>
         </div>
       </article>
-      <div class="advanced-notes">
+      <div class="advanced-notes disclosure-list">
         <details><summary>Use pins and glue for permanent joints</summary><p>Add separate alignment pins or a shallow tongue if two pieces need to line up. Check the dry fit on a flat surface. Leave room for adhesive and use a glue compatible with your filament.</p></details>
         <details><summary>Plan for strength and finish</summary><p>Orient thin or loaded parts so the main force runs along layers where practical. Keep an important face away from supports, and use a small test to check fit and surface quality. Save the slicer project so you can repeat the result on the same machine later.</p></details>
       </div>
@@ -507,7 +521,7 @@
           <article><canvas data-feed-art="multi" role="img" aria-label="Three filament paths each going to a separate nozzle."></canvas><h4>Separate nozzles or tools</h4><p>Keep different filaments in dedicated hotends. The H2D keeps both nozzles on one head. The Prusa XL parks whole toolheads and picks up the one it needs.</p></article>
         </div>
       </div>
-      <div class="buyer-details">
+      <div class="buyer-details disclosure-list">
         <details><summary>Single nozzle or multiple tools?</summary><p><strong>Single nozzle with an AMS or MMU.</strong> A feeder swaps spools into the same hotend. It can print many colours, including within one layer. Each swap takes time and purges the old colour, so frequent swaps can increase both waste and print time.</p><p><strong>Two nozzles or a toolchanger.</strong> Different filaments can stay loaded in separate nozzles or parked tools. This can cut purging and make different print temperatures or support materials easier to manage. It costs more, still takes time to change tools, and may need a wipe or prime. A Bambu H2D has two nozzles. A multi-tool Prusa XL can use separate toolheads.</p><p>Check material compatibility for the actual printer and feeder. Two hotends can run different temperatures, but the materials still have to work together on the same part and bed.</p><a class="text-link" href="https://bambulab.com/en/h2d">Bambu H2D</a> · <a class="text-link" href="https://help.prusa3d.com/article/printing-without-purge-tower-on-the-xl-multi-tool_649633">Prusa XL purging</a></details>
         <details><summary>What can the nozzle print?</summary><ul class="plain-list"><li><strong>0.2–0.25 mm</strong> for fine text and miniatures. Expect longer prints. Filled filaments can clog tiny openings.</li><li><strong>0.4 mm</strong> for everyday PLA and other supported, unfilled plastics. Start here for general use.</li><li><strong>0.6–0.8 mm</strong> for larger beads, thicker walls, and faster large parts when the hotend can keep up. Small details are less sharp.</li><li><strong>Hardened or wear-resistant steel</strong> for abrasive filaments like many carbon-fibre, glass-fibre, or glow blends. Match the diameter and material to the filament’s requirements. A hardened nozzle alone says little about hotend temperature, enclosure needs, or feeder compatibility.</li></ul><a class="text-link" href="https://help.prusa3d.com/article/prusa-nozzle-types-for-nextruder-printers_928993">Prusa nozzle guide</a> · <a class="text-link" href="https://cdn1.bambulab.com/filament/filament-guide/250123/filament-guide-en.pdf">Bambu filament guide</a></details>
         <details><summary>Questions to ask before you buy</summary><ul class="plain-list"><li>What is the largest part I expect to print?</li><li>Do I mostly print PLA, or do my materials need a hotter nozzle, an enclosure, and suitable ventilation?</li><li>Do I need side-by-side colours often enough to pay for automated swaps or separate tools?</li><li>What will the printer, feeder, spare nozzles, build plates, and shipping cost together?</li><li>Can I get replacement parts and help locally? Will it fit where I plan to put it?</li></ul></details>

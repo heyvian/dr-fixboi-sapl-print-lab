@@ -254,6 +254,49 @@ symptomButtons.forEach(button => {
 });
 byId("layer-advice").textContent = symptoms.good;
 
+const navTrack = byId("nav-track");
+const navStops = findAll(navTrack,"a").map(link => ({
+  link, section: byId(link.hash.slice(1))
+}));
+let navUpdatePending = false;
+
+function updateNavStop() {
+  navUpdatePending = false;
+  const readingLine = Math.min(170,window.innerHeight * .28);
+  let stop = navStops[0];
+  for (const candidate of navStops) {
+    if (candidate.section.getBoundingClientRect().top > readingLine) break;
+    stop = candidate;
+  }
+  markNavStop(stop.link);
+}
+
+function markNavStop(link) {
+  const center = item => item.offsetTop + item.offsetHeight / 2;
+  const first = center(navStops[0].link);
+  const last = center(navStops.at(-1).link);
+  const progress = center(link) - first;
+  const previous = navTrack.querySelector('[aria-current="location"]');
+  if (previous !== link) {
+    previous?.removeAttribute("aria-current");
+    link.setAttribute("aria-current","location");
+  }
+  navTrack.style.setProperty("--rail-start",`${first}px`);
+  navTrack.style.setProperty("--rail-end",`${navTrack.offsetHeight - last}px`);
+  navTrack.style.setProperty("--rail-progress",`${progress}px`);
+}
+
+function scheduleNavUpdate() {
+  if (navUpdatePending) return;
+  navUpdatePending = true;
+  window.requestAnimationFrame(updateNavStop);
+}
+
+window.addEventListener("scroll",scheduleNavUpdate,{passive:true});
+window.addEventListener("resize",scheduleNavUpdate);
+new ResizeObserver(scheduleNavUpdate).observe(navTrack);
+markNavStop((navStops.find(stop => stop.link.hash === location.hash) || navStops[0]).link);
+
 const sidebarToggle=byId("sidebar-toggle");
 function setSidebar(open) {
   document.body.classList.toggle("sidebar-open",open);
@@ -262,7 +305,11 @@ function setSidebar(open) {
 }
 sidebarToggle.addEventListener("click",() => setSidebar(sidebarToggle.getAttribute("aria-expanded")!=="true"));
 byId("guide-sidebar").addEventListener("click",event => {
-  if(event.target.closest("a")) setSidebar(false);
+  const link = event.target.closest("a");
+  if (!link) return;
+  const stop = navStops.find(stop => stop.link.hash === link.hash);
+  if (stop) markNavStop(stop.link);
+  setSidebar(false);
 });
 document.addEventListener("keydown",event=>{
   if(event.key==="Escape" && sidebarToggle.getAttribute("aria-expanded")==="true" && !byId("quiz").open) {
