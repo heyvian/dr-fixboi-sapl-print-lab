@@ -58,8 +58,11 @@ const PrinterStudio = (() => {
     base.receiveShadow=true;
     scene.add(base);
 
-    const routeCurve=new T.CatmullRomCurve3(model.route.map(point=>new T.Vector3(...point)));
-    const filament=new T.Mesh(new T.TubeGeometry(routeCurve,49,.49,6,false),new T.MeshBasicMaterial({color:0xd6f77e}));
+    const filament=new T.Group();
+    if (model.route) {
+      const routeCurve=new T.CatmullRomCurve3(model.route.map(point=>new T.Vector3(...point)));
+      filament.add(new T.Mesh(new T.TubeGeometry(routeCurve,49,.49,6,false),new T.MeshBasicMaterial({color:0xd6f77e})));
+    }
     filament.visible=false;
     scene.add(filament);
 
@@ -172,6 +175,7 @@ const PrinterStudio = (() => {
   function angle(key,part) {
     if (key==="ke") return part==="slot" ? .91 : .60;
     if (key==="s1") return -.42;
+    if (key==="a1-mini") return -.52;
     return .50;
   }
 

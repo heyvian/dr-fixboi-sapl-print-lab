@@ -52,23 +52,51 @@ const PrintWorkshop = (() => {
   };
 
   const settings = [
-    ["Nozzle and bed temperature","Start with the material preset for the spool, then compare it to the spool’s label. The nozzle melts plastic and the bed helps the first layer stick. For example, 205 °C nozzle and 60 °C bed can suit regular PLA when the spool and profile allow it. Keep the preset’s first-layer values as a starting point.","Material › Printing Temperature / Build Plate Temperature","Filament preset › Edit › Print temperature / Bed temperature"],
-    ["Layer height","With a 0.4 mm nozzle, 0.20 mm is a good starting point. Try 0.16 mm for smoother slopes or a coarser approved preset if the model needs to print faster. Layer height is the thickness of each printed slice.","Quality › Layer Height","Process › Quality › Layer height"],
-    ["Infill and walls","For many display models, about 15% infill is a reasonable starting point. More infill usually uses more time and plastic. Extra walls can do more for a thin or loaded part. Test a small sample for functional parts.","Infill › Infill Density · Walls › Wall Line Count","Process › Strength › Sparse infill density / Wall loops"],
-    ["Orientation","Use a wide base, avoid unsupported islands, and keep the face you care about away from supports. Rotate and re-slice, then inspect layer one and the overhangs.","Rotate › Lay flat or Select face to align","Toolbar › Rotate or Lay on Face"],
-    ["Supports","Slice with supports off first. If the preview shows unsupported areas you cannot design or rotate away, turn supports on and inspect exactly where they touch.","Support › Generate Support","Process › Support › Enable support"]
+    ["temperature","Nozzle and bed temperature","Start with the material preset for the spool, then compare it to the spool’s label. The nozzle melts plastic and the bed helps the first layer stick. For example, 205 °C nozzle and 60 °C bed can suit regular PLA when the spool and profile allow it. Keep the preset’s first-layer values as a starting point.","Material › Printing Temperature / Build Plate Temperature","Filament preset › Edit › Print temperature / Bed temperature"],
+    ["height","Layer height","With a 0.4 mm nozzle, 0.20 mm is a good starting point. Try 0.16 mm for smoother slopes or a coarser approved preset if the model needs to print faster. Layer height is the thickness of each printed slice.","Quality › Layer Height","Process › Quality › Layer height"],
+    ["infill","Infill and walls","For many display models, about 15% infill is a reasonable starting point. More infill usually uses more time and plastic. Extra walls can do more for a thin or loaded part. Test a small sample for functional parts.","Infill › Infill Density · Walls › Wall Line Count","Process › Strength › Sparse infill density / Wall loops"],
+    ["orientation","Orientation","Use a wide base, avoid unsupported islands, and keep the face you care about away from supports. Rotate and re-slice, then inspect layer one and the overhangs.","Rotate › Lay flat or Select face to align","Toolbar › Rotate or Lay on Face"],
+    ["supports","Supports","Slice with supports off first. If the preview shows unsupported areas you cannot design or rotate away, turn supports on and inspect exactly where they touch.","Support › Generate Support","Process › Support › Enable support"]
   ];
+  const prusaPaths = {
+    temperature:"Filament settings › Filament › Nozzle / Bed temperature",
+    height:"Print settings › Layers and perimeters › Layer height",
+    infill:"Prepare right panel › Perimeters / Infill density",
+    orientation:"Top toolbar › Place on face (F) or Rotate (R)",
+    supports:"Prepare right panel › Supports › Off / Manual Only / On"
+  };
+
+  const loadDescriptions = {
+    pull:{
+      along:"Pull lengthwise and the force follows continuous strands. This orientation usually holds up better in tension, the kind of force that stretches a part.",
+      across:"Pull across the layers and the force tries to separate the joins. Think of pulling apart a stack of cards glued together. A crack can follow one of those joins."
+    },
+    bend:{
+      along:"Push down on this shelf-like part. The top stretches and the bottom gets squeezed. With layers running along the span, continuous strands carry the pull near the fixed end.",
+      across:"Give the same part the same downward push. This time the stretched top pulls across the layer joins. A crack can start there and work down the join, snapping the part near the fixed end."
+    },
+    shear:{
+      along:"Shear pushes neighbouring parts past each other, like sliding the top half of a deck of cards sideways. Here the push follows the joins, where printed layers can slide apart.",
+      across:"The same sideways push now has to cut across several layers. The joins are turned away from the sliding plane. A real bracket can be bent and sheared at the same time."
+    }
+  };
 
   const strategies = {
     upright: ["Check the roof of the opening","The arch sits on its feet. As the roof approaches horizontal, new lines have little plastic underneath. Keep Generate supports on to see the blue scaffold under the roof.","Upright arch"],
     flat: ["Lay it on its back","One broad face touches the plate. The opening goes straight through every layer, so each one can sit on the layer below.","Arch laid on its back"],
-    inverted: ["Turn it upside down","The flat crown goes on the plate. As the two legs rise, the gap between them opens upward. There’s no roof left to print across the gap.","Upside-down arch"],
-    split: ["Split it into two pieces","This demo cuts the arch through its thickness and lays both cut faces on the plate. Each half prints flat. Plan for a seam when you join them.","Two arch halves on their flat cut faces"]
+    inverted: ["Turn it upside down","The flat crown goes on the plate. As the two legs rise, the gap between them opens upward. There’s no roof left to print across the gap.","Upside-down arch"]
   };
 
-  function supportResult(layout,enabled) {
-    if (!enabled) return PrintArt.needsSupports(layout) ? "Supports off. Check the overhang before printing." : "Supports off.";
-    return PrintArt.needsSupports(layout) ? "Supports enabled. Scaffolding is generated under the arch." : "Supports enabled. This layout needs none.";
+  const spacerStrategies={
+    upright:["Look under the upper rim","The lower rim sits flat. At the top, the wide rim starts outside the narrow waist, over empty space. Flipping the spacer over puts the same overhang at the top.","One-piece spacer standing upright"],
+    flat:["The waist is still in the air","On its side, only the rims touch the plate. The narrow middle hangs above it. The length and curved underside make this a poor bridge without support.","One-piece spacer on its side"],
+    inverted:["Flipping leaves the same overhang","Both rims are the same size. Flipping it still leaves a wide rim to print over the narrow waist.","One-piece spacer upside down"],
+    split:["Cut the spacer through the waist","Separate the two halves and flip one so both wide rims sit on the plate. Each print goes from a wide base to a narrower stem. Join the stems after printing and allow for the seam.","Split spacer with both wide rims on the plate"]
+  };
+
+  function supportResult(layout,enabled,example="arch") {
+    if (!enabled) return PrintArt.needsSupports(example,layout) ? "Supports off. Check the overhang before printing." : "Supports off.";
+    return PrintArt.needsSupports(example,layout) ? "Supports enabled. Scaffolding is generated under the overhang." : "Supports enabled. This layout needs none.";
   }
 
   function mount({printers,onPrinterChange,onLayoutChange,onSlicerChange}) {
@@ -76,11 +104,11 @@ const PrintWorkshop = (() => {
     const printerSelect = el("filament-printer"), settingsSelect = el("settings-slicer");
     const modeOptions = Array.from(el("filament-modes").querySelectorAll("button"));
     const stepOptions = el("filament-steps"), strategyOptions = el("support-options");
-    const colourSlider = el("colour-layer"), supportEnabled = el("support-demo-enabled");
+    const colourSlider=el("colour-layer"), supportEnabled=el("support-demo-enabled"), strategyExample=el("strategy-example");
     const colourDemo=el("colour-demo"), colourSelect=el("colour-slicer"), pausePanel=el("pause-panel");
     const colourTabs=Array.from(colourDemo.querySelectorAll("[data-colour-stage]"));
     let currentSlicer="cura", pauseStep=-1, pauseLayer=0, pauseAction="Pause";
-    let key = "ke", mode = "load", stepIndex = 0, strategy = "flat", force="along";
+    let key = "ke", mode = "load", stepIndex = 0, strategy = "flat", force="along", load="pull";
 
     function steps() {
       if (mode !== "media") return filament[key][mode];
@@ -95,26 +123,26 @@ const PrintWorkshop = (() => {
     const drawPrinter = PrinterModels.attach(el("printer-model"),el("printer-orbit"),el("printer-reset"),() => ({
       key,part:steps()[stepIndex][0]
     }));
-    const strengthOptions=el("strength-options");
-    const drawStrength=PrintArt.tensile(el("strength-model"),() => force);
+    const strengthOptions=el("strength-controls");
+    const drawStrength=PrintArt.strength(el("strength-model"),() => ({load,across:force==="across"}));
     function showStrength() {
-      el("strength-result").textContent=force==="along"
-        ? "Pull along the layers and the load runs through continuous strands. This is usually stronger in tension."
-        : "Pull across the layers and the load tries to peel apart the joins between them. The part can split there first.";
+      el("strength-result").textContent=loadDescriptions[load][force];
       drawStrength();
     }
     strengthOptions.addEventListener("click",event => {
-      const button=event.target.closest("[data-force]");
+      const button=event.target.closest("button");
       if (!button) return;
-      force=button.dataset.force;
-      mark(strengthOptions.children,button);
+      if (button.dataset.force) force=button.dataset.force;
+      else load=button.dataset.load;
+      mark(button.parentElement.children,button);
       showStrength();
     });
     const drawStrategy = PrintArt.previewArch(el("support-model"),() => ({
-      layout:strategy,supports:supportEnabled.checked
+      example:strategyExample.value,layout:strategy,supports:supportEnabled.checked
     }));
     const drawColour = PrintArt.previewArch(el("colour-model"),() => ({
       prepare:colourDemo.dataset.stage==="prepare",
+      progress:colourDemo.dataset.stage==="preview" ? Number(colourSlider.value)/120 : 1,
       swapAt:colourDemo.dataset.stage==="preview" && pauseLayer ? (pauseLayer-1)/120 : undefined
     }));
 
@@ -161,29 +189,35 @@ const PrintWorkshop = (() => {
       colourDemo.dataset.slicer=slicerKey;
       const lab=el("lab-demo");
       lab.dataset.slicer=slicerKey;
-      const isCura=slicerKey==="cura";
-      const sliceLabel=isCura ? "Slice" : "Slice plate";
+      const isCura=slicerKey==="cura", isPrusa=slicerKey==="prusa";
+      const sliceLabel=isCura || isPrusa ? "Slice" : "Slice plate";
       el("lab-slice").textContent=sliceLabel;
       el("colour-slice").textContent=sliceLabel;
-      lab.querySelector(isCura ? ".lab-display" : ".demo-appbar").append(el("lab-slice"));
-      colourDemo.querySelector(isCura ? ".colour-view" : ".demo-appbar").append(el("colour-slice"));
+      lab.querySelector(isPrusa ? ".lab-controls" : isCura ? ".lab-display" : ".demo-appbar").append(el("lab-slice"));
+      colourDemo.querySelector(isPrusa ? ".colour-copy" : isCura ? ".colour-view" : ".demo-appbar").append(el("colour-slice"));
       el("pause-extensions").parentElement.hidden=!isCura;
       el("pause-layer-menu").hidden=isCura;
-      el("colour-guide").textContent=isCura
-        ? "Click Extensions and follow the menu to Pause at Height. Use the layer number shown on the right."
-        : "Right-click the + on the layer slider and choose Add Pause. In this guide, you can also tap + to open the menu.";
+      el("colour-guide").textContent={
+        cura:"Click Extensions and follow the menu to Pause at Height. Use the layer number shown on the right.",
+        prusa:"Click the orange + for a colour change. Right-click it for Add pause print. Use the pause method verified for your Ender."
+      }[slicerKey] || "Right-click the + on the layer slider and choose Add Pause. In this guide, you can also tap + to open the menu.";
       renderPausePanel();
       showColour();
-      const rendered = settings.map(([name,body,cura,other]) => `<div><dt>${name}</dt><dd><span class="setting-path">${slicerKey === "cura" ? cura : other}</span>${body}</dd></div>`);
-      el("settings-list").innerHTML = rendered.join("");
+      for (const [id,,,cura,other] of settings) {
+        el("setting-"+id).textContent=isPrusa ? prusaPaths[id] : isCura ? cura : other;
+      }
     }
 
     function showStrategy() {
-      const [title,body,caption] = strategies[strategy];
+      const spacer=strategyExample.value==="spacer";
+      const [title,body,caption]=(spacer ? spacerStrategies : strategies)[strategy];
+      strategyOptions.querySelector('[data-strategy="flat"]').textContent=spacer ? "On its side" : "On its back";
+      strategyOptions.querySelector('[data-strategy="split"]').textContent=spacer ? "Split in two" : "Split the spacer in two";
+      mark(strategyOptions.children,strategyOptions.querySelector('[data-strategy="'+strategy+'"]'));
       el("support-step-title").textContent = title;
       el("support-step-body").textContent = body;
       el("support-caption").textContent = caption;
-      el("strategy-result").textContent = supportResult(strategy,supportEnabled.checked);
+      el("strategy-result").textContent = supportResult(strategy,supportEnabled.checked,strategyExample.value);
       el("support-model").setAttribute("aria-label",caption);
       drawStrategy();
     }
@@ -193,6 +227,10 @@ const PrintWorkshop = (() => {
       const height=(layer*.2).toFixed(1);
       el("colour-readout").value=String(layer);
       colourSlider.setAttribute("aria-valuetext",`Layer ${layer}, ${height} millimeters`);
+      const marker=el("colour-pause-mark");
+      marker.hidden=!pauseLayer;
+      marker.style.insetBlockEnd=`${(pauseLayer-2)/118*100}%`;
+      marker.title=pauseLayer ? `Pause before layer ${pauseLayer}` : "";
       const selected=`Layer ${layer} selected (${height} mm).`;
       const description=pauseLayer
         ? `${pauseAction} set before layer ${pauseLayer}. Pink through layer ${pauseLayer-1}. Mint begins on layer ${pauseLayer}.`
@@ -211,7 +249,9 @@ const PrintWorkshop = (() => {
         return;
       }
       const isCura=currentSlicer==="cura";
-      if (!isCura) {
+      if (currentSlicer==="prusa") {
+        pausePanel.innerHTML=`<strong>Layer ${colourSlider.value}</strong>${pauseButton("save","Add pause print")}${pauseButton("filament","Add Color Change (M600)")}`;
+      } else if (!isCura) {
         pausePanel.innerHTML=`<strong>Layer ${colourSlider.value}</strong>${pauseButton("save","Add Pause")}${pauseButton("filament","Change Filament (if available)")}`;
       } else if (pauseStep<curaMenu.length) {
         const path=["Extensions",...curaMenu.slice(0,pauseStep)];
@@ -244,10 +284,7 @@ const PrintWorkshop = (() => {
       el(currentSlicer==="cura" ? "pause-extensions" : "pause-layer-menu").focus();
     }
 
-    pausePanel.addEventListener("click",event => {
-      const button=event.target.closest("[data-pause-action]");
-      if (!button) return;
-      const action=button.dataset.pauseAction;
+    function applyPauseAction(action) {
       if (action==="next") pauseStep++;
       if (action.startsWith("method")) {
         pauseAction=action==="method" ? "Pause" : "Filament change";
@@ -264,9 +301,16 @@ const PrintWorkshop = (() => {
       renderPausePanel(true);
       showColour();
       if (pauseStep<0) focusPauseTrigger();
+    }
+    pausePanel.addEventListener("click",event => {
+      const button=event.target.closest("[data-pause-action]");
+      if (button) applyPauseAction(button.dataset.pauseAction);
     });
     el("pause-extensions").addEventListener("click",openPauseMenu);
-    el("pause-layer-menu").addEventListener("click",openPauseMenu);
+    el("pause-layer-menu").addEventListener("click",event => {
+      if (currentSlicer==="prusa" && event.detail>0 && !pauseLayer) applyPauseAction("filament");
+      else openPauseMenu();
+    });
     el("pause-layer-menu").parentElement.addEventListener("contextmenu",event => {
       if (currentSlicer==="cura") return;
       event.preventDefault();
@@ -276,6 +320,11 @@ const PrintWorkshop = (() => {
     el("colour-slice").addEventListener("click",()=>setColourStage("preview"));
     colourSelect.addEventListener("change",()=>onSlicerChange(colourSelect.value));
 
+    el("settings-list").innerHTML=settings.map(([id,name,body])=>`
+      <div><dt><canvas data-setting-icon="${id}" aria-hidden="true"></canvas><span>${name}</span></dt><dd><span id="setting-${id}" class="setting-path"></span>${body}</dd></div>`).join("");
+    for (const canvas of el("settings-list").querySelectorAll("[data-setting-icon]")) {
+      PrintArt.settingIcon(canvas,canvas.dataset.settingIcon);
+    }
     printerSelect.addEventListener("change",() => onPrinterChange(printerSelect.value));
     el("filament-modes").addEventListener("click",event => {
       const button = event.target.closest("[data-filament-mode]");
@@ -290,11 +339,15 @@ const PrintWorkshop = (() => {
       const button = event.target.closest("[data-strategy]");
       if (!button) return;
       strategy = button.dataset.strategy;
-      mark(strategyOptions.children,button);
+      if(strategy==="split") strategyExample.value="spacer";
+      showStrategy();
+    });
+    strategyExample.addEventListener("change",()=>{
+      if(strategy==="split" && strategyExample.value==="arch") strategy="upright";
       showStrategy();
     });
     supportEnabled.addEventListener("change",showStrategy);
-    el("strategy-to-lab").addEventListener("click",() => onLayoutChange(strategy,supportEnabled.checked));
+    el("strategy-to-lab").addEventListener("click",() => onLayoutChange(strategy,supportEnabled.checked,strategyExample.value));
     colourSlider.addEventListener("input",() => { showColour(); renderPausePanel(); });
     showMode(mode);
     showStrategy();

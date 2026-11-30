@@ -459,8 +459,74 @@ const PrinterGeometry = (() => {
       nozzle:[5,129,1],tube:[35,174,-44]},frontAngle:.55};
   }
 
+  function buyerModel(key) {
+    const root=new T.Group();
+    const bamboo=key==="a1-mini" || key==="h2d";
+    const compact=key==="a1-mini" || key==="mini-plus";
+    const orange=material(0xe87339), ivory=material(0xd4dade), mint=material(0x83dfbb), trim=bamboo ? ivory : orange;
+    const printHead=(parent,x,y,z,w,body,extra=0)=>{
+      box(parent,x,y,z,w,16,14,body,1.4);
+      fan(parent,x,y,z+7.38,4.15);
+      nozzle(parent,x-extra,y-9,z+1);
+      if (extra) nozzle(parent,x+extra,y-9,z+1);
+    };
+
+    if (compact) {
+      const column=bamboo ? -43 : 43;
+      box(root,0,6,0,95,12,91,bamboo ? ivory : m.black,2.1);
+      for(const x of [-28,28]) cylinder(root,x,13,0,1.7,76,m.steel,"z");
+      plate(root,19,{width:74,depth:74});
+      box(root,column,62,-34,13,106,16,bamboo ? ivory : m.frame,1.2);
+      cylinder(root,column-5,64,-26,1.1,92,m.steel);
+      box(root,0,75,-31,88,9,12,bamboo ? ivory : m.black,.7);
+      cylinder(root,0,75,-24,1.05,80,m.steel,"x");
+      box(root,-column,75,-31,8,10,12,trim,.65);
+      printHead(root,-6,74,-22,17,trim);
+      spool(root,-column*.93,48,-40,bamboo ? 0x70d1ab : 0xbe78e9,"z",17);
+      if (bamboo) {
+        cable(root,[[-column*.93,59,-39],[-column*.8,111,-25],[0,108,-19],[-6,84,-20]],.9,m.tube);
+      } else {
+        box(root,column,62,-24,7,13,7,orange,.65);
+        cable(root,[[column,68,-22],[32,107,-17],[3,102,-18],[-6,84,-20]],1,m.tube);
+      }
+      box(root,-column*.7,12,45,26,16,7,trim,1).rotation.x=-.30;
+      box(root,-column*.7,13,49,20,10,.9,m.glass,.6).rotation.x=-.30;
+      box(root,0,21,2,30,2,29,mint,.2);
+    } else {
+      const wide=bamboo ? 122 : 132, tall=145, side=wide/2-5;
+      box(root,0,7,0,wide,14,112,bamboo ? m.panel : orange,1.4);
+      for (const x of [-side,side]) {
+        for(const z of [-51,51]) box(root,x,tall/2,z,8,tall,8,bamboo ? m.panel : m.frame,1);
+        box(root,x,tall-5,0,10,10,108,trim,1);
+      }
+      for(const z of [-51,51]) box(root,0,tall-5,z,wide,10,10,trim,1);
+      box(root,0,70,-51.2,wide-12,127,3,bamboo ? m.panel : m.dark,1);
+      plate(root,47,{width:100,depth:86});
+      box(root,0,50,10,37,2,31,mint,.2);
+      box(root,0,111,-6,wide-15,6,12,m.edge,.5);
+      printHead(root,1,108,5,bamboo ? 24 : 17,bamboo ? ivory : orange,bamboo ? 4 : 0);
+      if (bamboo) {
+        box(root,side+3,73,0,2.8,132,104,m.glass,1);
+        box(root,-side-3,73,0,2.8,132,104,m.glass,1);
+        box(root,0,tall-4,0,wide-10,2,99,m.glass,.65);
+        box(root,-side+6,119,57.4,3.2,13,2,m.steel,.35);
+        box(root,side-20,128,57,28,13,4,m.glass,.6);
+        box(root,side-20,129,59.4,21,7,.4,mint,.3);
+      } else {
+        for(let i=0;i<4;i++) printHead(root,-39+i*25,122,-37,15,orange);
+        spool(root,side+16,81,-11,0x845cce,"x",18);
+        spool(root,-side-16,76,-11,0x43b995,"x",18);
+        box(root,side-18,16,58,32,15,7,orange,1).rotation.x=-.35;
+        box(root,side-18,16,62,23,8,.6,m.glass,.45).rotation.x=-.35;
+      }
+    }
+    return {root,points:{}};
+  }
+
   function make(key) {
-    return key==="e5" ? ender5() : bedslinger(key);
+    if (key==="e5") return ender5();
+    if (key==="ke" || key==="s1") return bedslinger(key);
+    return buyerModel(key);
   }
 
   return {make};

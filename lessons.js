@@ -63,12 +63,18 @@ const PrintLessons = {
       ke: "Under Add Printer, choose Ender-3 V3 KE and confirm the installed nozzle size. This walkthrough uses offline USB export.",
       s1: "Choose the exact Ender-3 S1 preset and use local G-code export to your SD card. If the preset is absent in your version, try Cura or OrcaSlicer.",
       e5: "The current Creality Print profile list omits the Ender-5 Pro. Try the named Pro preset in OrcaSlicer or use the slicer profile approved by SAPL staff."
+    },
+    prusa: {
+      ke: "Check for Ender-3 V3 KE and the installed nozzle size. If you don’t see an exact lab-approved profile, slice the KE in Creality Print or OrcaSlicer.",
+      s1: "Choose the Creality Ender-3 S1 preset only if it matches the lab printer and nozzle. Use the lab-approved slicer if that preset is missing.",
+      e5: "Look for Ender-5 Pro and confirm the nozzle. Use the lab-approved OrcaSlicer profile if the exact profile is missing. An Ender-5 or Ender-5 Plus preset may use different machine settings."
     }
   },
   slicers: {
     cura: {
       name: "UltiMaker Cura",
       source: "https://support.ultimaker.com/articles/Knowledge/1667411132925",
+      download: "https://ultimaker.com/software/ultimaker-cura/",
       steps: [
         ["Add the printer", "Settings › Printer › Add Printer", "Look under non-networked printers and select the exact Creality model. Confirm the nozzle size in the printer settings."],
         ["Import and place", "File › Open File(s) · Rotate · Scale", "Open an STL, OBJ, or 3MF. Put the largest suitable flat face on the bed, then check one known measurement in millimeters."],
@@ -81,6 +87,7 @@ const PrintLessons = {
     orca: {
       name: "OrcaSlicer",
       source: "https://github.com/OrcaSlicer/OrcaSlicer/wiki",
+      download: "https://github.com/OrcaSlicer/OrcaSlicer/releases/latest",
       steps: [
         ["Add the printer", "Setup Wizard or printer preset manager", "Enable the exact Creality model and the nozzle variant installed on the printer. Confirm the preset in the Printer dropdown."],
         ["Import and place", "Prepare › Add model · Rotate · Lay on Face", "Import the STL, OBJ, STEP, or 3MF. Check the scale in millimeters and lay a wide flat face on the plate. Make sure any project you open hasn’t switched your printer."],
@@ -93,6 +100,7 @@ const PrintLessons = {
     creality: {
       name: "Creality Print",
       source: "https://wiki.creality.com/en/software/creality-print",
+      download: "https://www.creality.com/pages/download-software",
       steps: [
         ["Add the printer", "Prepare › Printer dropdown or Add Printer", "Select the exact compatible printer and nozzle size. The options installed on lab computers can vary by Creality Print version."],
         ["Import and place", "Prepare › Import · Rotate · Lay on Face", "Open the STL, OBJ, STEP, or 3MF and put a broad face on the bed. Confirm size and keep the part inside the printable area."],
@@ -101,12 +109,26 @@ const PrintLessons = {
         ["Inspect the preview", "Preview › Layer slider", "Check how the part touches the plate, then look through the upper layers for unsupported features, travel moves, and small details."],
         ["Export to the right media", "Export G-code or Local Export", "Use local export near the print controls. Copy the .gcode to the USB drive for the KE or the full-size SD card for the S1. Eject the media before leaving the computer."]
       ]
+    },
+    prusa: {
+      name: "PrusaSlicer",
+      source: "https://help.prusa3d.com/article/first-print-with-prusaslicer-3-0-0_1079761",
+      download: "https://www.prusa3d.com/page/prusaslicer_424/",
+      steps: [
+        ["Add the printer", "Printer › Add printer", "Select the exact approved Ender preset and nozzle size. Older versions use the Configuration Wizard. If the profile is missing, use an approved slicer or import the lab’s PrusaSlicer profile if one is provided."],
+        ["Import and place", "Prepare › Add · Place on face", "Open your STL, OBJ, STEP, or 3MF. Use Place on face to put a broad face on the plate. Check the size after import, especially with STL."],
+        ["Choose a starting preset", "Prepare › Print settings · Filament · Printer", "Choose the approved print preset and the loaded material. Search for layer height, perimeters (walls), fill density, support material, or brim."],
+        ["Slice the model", "Slice (Slice now in older versions)", "Slice and wait for the Preview. If you move or resize anything, slice the plate again."],
+        ["Inspect the preview", "Preview › Vertical layer slider", "Drag the right slider all the way down for the first layer. Move up to look for unexpected gaps, islands, and support contact. Compare the time and material estimates before exporting."],
+        ["Export to the right media", "Export › Local drive or removable media", "For these Enders, save a plain .gcode file. Use USB for the KE, full-size SD for the S1, or microSD for the 5 Pro. Eject the media before taking it downstairs."]
+      ]
     }
   },
   symptoms: {
     gaps: "Round, separate lines can peel up. Start by checking for oil or debris, confirming the plate is seated, and trying a small test in a clean spot. Ask staff if gaps persist.",
     good: "Lines touch and look even, and the corners stay down. Watch until the whole first layer is finished.",
-    scrape: "Thin or torn lines, ridges, or an audible scrape can signal a problem. Stop the print and ask staff to check the machine before restarting."
+    scrape: "Thin or torn lines, ridges, or an audible scrape can signal a problem. Stop the print and ask staff to check the machine before restarting.",
+    lift: "The edge curls upward and leaves a visible gap underneath. The nozzle can catch it and drag the print. Stop the job if the part is lifting, then let the plate cool before you handle it."
   },
   quiz: [
     { prompt: "You just downloaded an STL. What goes on the printer’s drive or card?", choices: ["The same STL", "G-code sliced for that exact printer", "A screenshot of the model"], answer: 1, why: "The slicer turns the shape into machine moves. Slice again if you change printers." },
