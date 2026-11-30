@@ -202,7 +202,7 @@ function showLab() {
   fields.height.setAttribute("aria-valuetext", settings.heightMM.toFixed(2) + " millimeters");
   fields.infill.setAttribute("aria-valuetext", settings.infill + " percent");
   const {layout,toolpaths,walls,infill,count}=settings;
-  const notes={upright:"Spacer on a wide rim.",flat:"Spacer on its side.",inverted:"Spacer upside down.",split:"Two spacer halves with their wide rims down."};
+  const notes={upright:"Spacer on a wide rim.",flat:"Spacer on its side.",split:"Two spacer halves with their wide rims down."};
   const skin=PrintArt.isSkinLayer(Number(layer),count);
   const sliceNote=toolpaths ? (skin ? "Solid skin covers the infill at this layer." : `${walls} ${walls===1 ? "wall" : "walls"}, ${infill}% infill.`) : "";
   byId("lab-support-result").textContent=PrintWorkshop.supportResult(layout,fields.supports.checked);

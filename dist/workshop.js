@@ -84,7 +84,6 @@ const PrintWorkshop = (() => {
   const orientationTips = {
     upright:"The upper rim sticks out over the narrow waist. Turn Supports on in Preview to see the scaffold under that rim.",
     flat:"Only the rims touch the plate. The curved waist hangs above it, so laying this part on its side still needs support.",
-    inverted:"Both rims are the same size. Flipping it still leaves a wide rim above the narrow waist.",
     split:"Cut through the waist and place both wide rims on the plate. Each half narrows as it prints. Join the stems after printing and plan for the seam."
   };
 
