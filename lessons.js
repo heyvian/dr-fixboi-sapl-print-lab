@@ -174,11 +174,11 @@ const PrintLessons = {
       review:["supports-guide","Supports and overhangs"]
     },
     {
-      prompt:"Which cut gives you two pieces that can both print wide-rim-down and get narrower as they rise?",
-      art:"cut", alt:"Cut A goes horizontally through the narrow waist. Cut B goes vertically down the centre from rim to rim. Cut C goes horizontally through the top rim.",
-      solution:["cut-result","Two halves after cut A. On each half, the wide rim is on the plate and the cut face is on top."],
-      choices:["A · Through the waist", "B · Down the centre", "C · Through the top rim"], answer:0,
-      why:"Cut through the waist, then flip one half. Both halves sit on a wide rim and build inward, so there’s no upper rim hanging in midair.",
+      prompt:"Plan A cuts through the waist and sets each wide rim on the plate. Plan B cuts down the centre and lays each flat cut face on the plate. Which plans can avoid supports?",
+      art:"cut-plans", alt:"Cut A crosses the narrow waist. Cut B runs lengthwise through the centre, dividing both rims in half.",
+      solution:["cut-layouts","Plan A shows two halves with their wide rims down. Plan B shows two lengthwise halves with their flat cut faces down."],
+      choices:["Plan A only", "Plan B only", "Both plans"], answer:2,
+      why:"In both layouts, each new layer sits on material already printed. Plan A leaves a seam around the waist. Plan B leaves a seam running lengthwise across the rims and waist.",
       review:["supports-guide","Avoiding supports by splitting"]
     },
     {
