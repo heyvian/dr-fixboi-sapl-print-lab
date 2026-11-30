@@ -1,6 +1,6 @@
 # Dr. FixBoi®’s SAPL Print Lab
 
-An interactive student guide to slicing and printing on the Creality Ender-3 V3 KE, Ender-3 S1, and Ender-5 Pro. It includes three slicer walkthroughs, a 3D settings preview, removable media diagrams, build plate care, and a six-question review.
+An interactive student guide to slicing and printing on the Creality Ender-3 V3 KE, Ender-3 S1, and Ender-5 Pro. It includes orbitable stock printer models, on-screen menu practice, machine-specific filament loading and unloading, three slicer walkthroughs, a 3D settings preview, a support planning lesson, and a single-nozzle colour-change demo. The guide also covers removable media, build plate care, and an optional review.
 
 Serve `dist/` as a static site, or open `dist/index.html` directly. The guide uses plain HTML, CSS, JavaScript, and Canvas. It can run offline and keeps quiz state in the current page. The settings preview is a teaching model and does not generate G-code.
 
